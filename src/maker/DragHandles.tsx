@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { SHRINK_FROM, shrunk } from '../bouquet/card';
 import { FLOWER_LABELS, VIDEO } from '../bouquet/config';
 import { pointToPosition, type LaidOutFlower } from '../bouquet/flowers';
 import type { Arrangement, ContainerType } from '../bouquet/types';
@@ -9,6 +10,8 @@ type Props = {
   container: ContainerType;
   arrangement: Arrangement;
   active: number | null;
+  /** How much the bouquet is shrunk to make room for a long note. */
+  shrink: number;
   onStart: (index: number) => void;
   onMove: (index: number, x: number, y: number) => void;
 };
@@ -31,14 +34,21 @@ const useFit = (stage: Props['stage']) => {
  * One handle per flower, laid over the preview. Drag a handle (mouse or
  * touch) to move that flower; or focus it and use the arrow keys.
  */
-export const DragHandles: React.FC<Props> = ({ stage, laid, container, arrangement, active, onStart, onMove }) => {
+export const DragHandles: React.FC<Props> = ({ stage, laid, container, arrangement, active, shrink, onStart, onMove }) => {
   const { scale, ox, oy } = useFit(stage);
   const dragging = useRef<number | null>(null);
   const [isDragging, setIsDragging] = useState(false);
 
   const toPosition = (clientX: number, clientY: number) => {
     const rect = stage.current!.getBoundingClientRect();
-    return pointToPosition((clientX - rect.left - ox) / scale, (clientY - rect.top - oy) / scale, container, arrangement);
+    const x = (clientX - rect.left - ox) / scale;
+    const y = (clientY - rect.top - oy) / scale;
+    return pointToPosition(
+      SHRINK_FROM.x + (x - SHRINK_FROM.x) / shrink,
+      SHRINK_FROM.y + (y - SHRINK_FROM.y) / shrink,
+      container,
+      arrangement,
+    );
   };
 
   if (!scale) return null;
@@ -48,12 +58,13 @@ export const DragHandles: React.FC<Props> = ({ stage, laid, container, arrangeme
       {laid.map((f) => {
         const name = FLOWER_LABELS[f.type];
         const pos = pointToPosition(f.hx, f.hy, container, arrangement);
+        const at = shrunk({ x: f.hx, y: f.hy }, shrink);
         return (
           <button
             key={f.index}
             type="button"
             className={`handle ${active === f.index ? 'is-active' : ''}`}
-            style={{ left: ox + f.hx * scale, top: oy + f.hy * scale }}
+            style={{ left: ox + at.x * scale, top: oy + at.y * scale }}
             aria-label={`Move ${name.toLowerCase()} (flower ${f.index + 1}). Arrow keys move it.`}
             onPointerDown={(e) => {
               e.preventDefault();

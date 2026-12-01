@@ -1,6 +1,7 @@
 import React, { useId, useMemo } from 'react';
 import { AbsoluteFill } from 'remotion';
 import { DEFAULT_FLOWERS, DEFAULT_PALETTE, defaultBouquetProps } from './config';
+import { SHRINK_FROM, noteLayout, shrunk } from './card';
 import { ContainerBack, ContainerFront, RibbonBow } from './Container';
 import { CONTAINERS } from './containers';
 import { Flower } from './Flower';
@@ -57,7 +58,10 @@ export const BouquetComposition: React.FC<BouquetCompositionProps> = ({
   );
   const inside = laidOut.filter((f) => !f.spills);
   const spilling = laidOut.filter((f) => f.spills);
-  const bow = CONTAINERS[box].bow;
+  // A long note takes more room: the bouquet shrinks a little to stay in view.
+  const k = noteLayout(message).bouquet;
+  const fit = k === 1 ? undefined : `translate(${SHRINK_FROM.x} ${SHRINK_FROM.y}) scale(${k}) translate(${-SHRINK_FROM.x} ${-SHRINK_FROM.y})`;
+  const bow = shrunk(CONTAINERS[box].bow, k);
 
   const uid = useId().replace(/[^a-zA-Z0-9]/g, '');
   const ids: SvgIds = {
@@ -79,17 +83,19 @@ export const BouquetComposition: React.FC<BouquetCompositionProps> = ({
         >
           <PaperDefs ids={ids} palette={palette} />
           <PaperBase palette={palette} />
-          <ContainerBack container={box} palette={palette} fiberId={ids.fibers} />
-          {laidOut.map((f) => (
-            <Flower key={`stem-${f.index}`} flower={f} palette={palette} layer="stem" calm={calm} />
-          ))}
-          {inside.map((f) => (
-            <Flower key={`head-${f.index}`} flower={f} palette={palette} layer="head" calm={calm} />
-          ))}
-          <ContainerFront container={box} palette={palette} fiberId={ids.fibers} />
-          {spilling.map((f) => (
-            <Flower key={`head-${f.index}`} flower={f} palette={palette} layer="head" calm={calm} />
-          ))}
+          <g transform={fit}>
+            <ContainerBack container={box} palette={palette} fiberId={ids.fibers} />
+            {laidOut.map((f) => (
+              <Flower key={`stem-${f.index}`} flower={f} palette={palette} layer="stem" calm={calm} />
+            ))}
+            {inside.map((f) => (
+              <Flower key={`head-${f.index}`} flower={f} palette={palette} layer="head" calm={calm} />
+            ))}
+            <ContainerFront container={box} palette={palette} fiberId={ids.fibers} />
+            {spilling.map((f) => (
+              <Flower key={`head-${f.index}`} flower={f} palette={palette} layer="head" calm={calm} />
+            ))}
+          </g>
           <NoteCard
             palette={palette}
             bow={bow}
@@ -99,8 +105,10 @@ export const BouquetComposition: React.FC<BouquetCompositionProps> = ({
             senderName={senderName}
             signoff={signoff}
           />
-          <CardTwine palette={palette} bow={bow} />
-          <RibbonBow container={box} palette={palette} />
+          <CardTwine palette={palette} bow={bow} message={message} />
+          <g transform={fit}>
+            <RibbonBow container={box} palette={palette} />
+          </g>
           <Opening palette={palette} heading={heading} recipientName={recipientName} />
           <FloatingPetals palette={palette} calm={calm} />
         </svg>

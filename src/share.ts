@@ -18,7 +18,7 @@ const CONTAINERS: ContainerType[] = ['wrap', 'basket', 'vase', 'box', 'none'];
 const ARRANGEMENTS: Arrangement[] = ['dome', 'tall', 'wide', 'cascade', 'posy'];
 const PALETTE_KEYS = Object.keys(DEFAULT_PALETTE) as (keyof Palette)[];
 export const MAX_FLOWERS = 24;
-export const MAX_MESSAGE = 140;
+export const MAX_MESSAGE = 300;
 
 const num = (v: unknown, lo: number, hi: number) =>
   typeof v === 'number' && Number.isFinite(v) ? Math.max(lo, Math.min(hi, v)) : undefined;
@@ -56,6 +56,8 @@ export const cleanFlower = (raw: unknown): FlowerSpec | null => {
 //   fields follow (10 bits), which colours are palette names (3 bits) — and
 //   the fields: colours as RGB or a palette index, x/y/tilt as int8 hundredths
 //   (tilt in degrees), scale as u8 hundredths, petals/leaves/delay as u8.
+//   optionally, after the flowers: u8 1, then the 12-byte reply box. Links
+//   without it simply have no Reply button.
 //
 // These lists only ever grow at the end: reordering them breaks old links.
 /**
@@ -81,6 +83,9 @@ const hexBytes = (hex: string) => {
 const bytesHex = (b: number[]) => '#' + b.map((v) => v.toString(16).padStart(2, '0')).join('').toUpperCase();
 const int8 = (v: number) => (Math.max(-128, Math.min(127, Math.round(v))) + 256) % 256;
 const sint8 = (b: number) => (b > 127 ? b - 256 : b);
+
+const BOX = /^[0-9a-f]{24}$/;
+const hexBytes12 = (hex: string) => Array.from({ length: 12 }, (_, i) => parseInt(hex.slice(i * 2, i * 2 + 2), 16));
 
 /** Packs a design into bytes. Only what differs from the defaults is stored. */
 export const packGift = (p: BouquetProps): Uint8Array => {
@@ -141,6 +146,7 @@ export const packGift = (p: BouquetProps): Uint8Array => {
     const header = (PACK_TYPES.indexOf(f.type) << 13) | (has << 3) | refs;
     out.push(header >> 16, (header >> 8) & 0xff, header & 0xff, ...body);
   }
+  if (p.replyBox && BOX.test(p.replyBox)) out.push(1, ...hexBytes12(p.replyBox));
   return Uint8Array.from(out);
 };
 
@@ -204,6 +210,8 @@ export const unpackGift = (code: string): BouquetProps | null => {
       });
       raw.push(f);
     }
+    const replyBox =
+      b[i] === 1 && i + 13 <= b.length ? Array.from(b.subarray(i + 1, i + 13), (v) => v.toString(16).padStart(2, '0')).join('') : undefined;
     const flowers = raw.map(cleanFlower).filter((f): f is FlowerSpec => f !== null);
     return {
       ...defaultBouquetProps,
@@ -216,6 +224,7 @@ export const unpackGift = (code: string): BouquetProps | null => {
       arrangement: ARRANGEMENTS[(flags >> 2) & 7] ?? 'dome',
       palette,
       flowers: flowers.length ? flowers : defaultBouquetProps.flowers,
+      ...(replyBox ? { replyBox } : {}),
     };
   } catch {
     return null;

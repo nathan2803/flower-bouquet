@@ -2,11 +2,14 @@ import { Player, type PlayerRef } from '@remotion/player';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { MusicBox } from './audio/musicBox';
 import { BouquetComposition, type BouquetCompositionProps } from './bouquet/BouquetComposition';
+import { noteLayout } from './bouquet/card';
 import { DEFAULT_PALETTE, VIDEO } from './bouquet/config';
 import { FONTS } from './bouquet/fonts';
 import { dark, light } from './bouquet/geometry';
 import { AMBIENT_PERIOD, GUST_FRAMES, INTRO_FRAMES } from './bouquet/timing';
 import type { BouquetProps } from './bouquet/types';
+import { repliesOn } from './replies/config';
+import { ReplySheet } from './replies/ReplySheet';
 
 /**
  * The intro plays once, then the ambient sway keeps going. Its motion repeats
@@ -85,6 +88,11 @@ export const Gift: React.FC<{ gift: BouquetProps; still?: number | null }> = ({ 
     () => ({ ...baseProps, gusts, reducedMotion }),
     [baseProps, gusts, reducedMotion],
   );
+  const canReply = repliesOn && Boolean(gift.replyBox);
+  const [replying, setReplying] = useState(false);
+  // A long note's card reaches the bottom edge, and a third button wouldn't fit
+  // along it: in either case the buttons stand at the side instead.
+  const side = canReply || noteLayout(gift.message).w > 720;
   const wax = dark(baseProps.palette?.rose ?? DEFAULT_PALETTE.rose, 0.32);
 
   useEffect(() => {
@@ -230,25 +238,32 @@ export const Gift: React.FC<{ gift: BouquetProps; still?: number | null }> = ({ 
         </button>
 
         {opened && (
-          <div className="dock">
+          <div className={`dock ${side ? 'dock--side' : ''}`}>
             <div className="dock__row">
-              <button type="button" className="btn btn--ghost breeze" onClick={blow}>
+              <button type="button" className="btn btn--ghost breeze" onClick={blow} title="Breeze">
                 <span className="breeze__icon" key={gustPulse}>
                   <WindIcon />
                 </span>
                 Breeze
               </button>
               {inHold && (
-                <button type="button" className="btn btn--ghost" onClick={replay}>
+                <button type="button" className="btn btn--ghost" onClick={replay} title="Watch again">
                   <ReplayIcon />
                   Watch again
                 </button>
               )}
-
+              {canReply && inHold && (
+                <button type="button" className="btn btn--primary dock__reply" onClick={() => setReplying(true)}>
+                  Reply
+                </button>
+              )}
             </div>
           </div>
         )}
       </div>
+      {canReply && (
+        <ReplySheet open={replying} onClose={() => setReplying(false)} box={gift.replyBox!} from={gift.senderName} to={gift.recipientName} />
+      )}
     </main>
   );
 };

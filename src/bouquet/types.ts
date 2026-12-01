@@ -94,4 +94,6 @@ export type BouquetProps = {
   arrangement?: Arrangement;
   palette?: Partial<Palette>;
   flowers?: FlowerSpec[];
+  /** Where replies to this gift go (see src/replies). */
+  replyBox?: string;
 };

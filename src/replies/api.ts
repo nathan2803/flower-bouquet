@@ -1,0 +1,56 @@
+/**
+ * Replies, without accounts. The sender's browser keeps a random reading key;
+ * gift links carry only its "box" (a hash of the key). Anyone with a link can
+ * leave a reply in the box; only the key reads it back.
+ */
+import { SUPABASE_KEY, SUPABASE_URL } from './config';
+
+export const REPLY_MAX = 300;
+
+export type Reply = { id: number; name: string; message: string; at: number };
+
+const STORE = 'bouquet:reply-key:v1';
+
+/** This browser's reading key, made on first use. Null if it can't be kept. */
+export const myReplyKey = (): string | null => {
+  try {
+    const old = localStorage.getItem(STORE);
+    if (old && /^[0-9a-f]{64}$/.test(old)) return old;
+    const key = [...crypto.getRandomValues(new Uint8Array(32))].map((b) => b.toString(16).padStart(2, '0')).join('');
+    localStorage.setItem(STORE, key);
+    return key;
+  } catch {
+    return null; // private browsing: a key that vanishes would lose replies
+  }
+};
+
+/** Must match the database's rule: the first 24 hex characters of SHA-256. */
+export const boxOf = async (key: string) => {
+  const hash = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(key));
+  return [...new Uint8Array(hash)]
+    .map((b) => b.toString(16).padStart(2, '0'))
+    .join('')
+    .slice(0, 24);
+};
+
+const table = () => `${SUPABASE_URL}/rest/v1/replies`;
+
+export const sendReply = async (box: string, name: string, message: string) => {
+  const res = await fetch(table(), {
+    method: 'POST',
+    headers: { apikey: SUPABASE_KEY, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+    body: JSON.stringify({ box, name: name.trim().slice(0, 40), message: message.trim().slice(0, REPLY_MAX) }),
+  });
+  if (!res.ok) throw new Error(`send ${res.status}`);
+};
+
+export const readReplies = async (key: string): Promise<Reply[]> => {
+  const box = await boxOf(key);
+  const res = await fetch(`${table()}?select=id,name,message,created_at&box=eq.${box}&order=created_at.desc`, {
+    headers: { apikey: SUPABASE_KEY, 'x-reply-key': key },
+    cache: 'no-store',
+  });
+  if (!res.ok) throw new Error(`read ${res.status}`);
+  const rows = (await res.json()) as { id: number; name: string; message: string; created_at: string }[];
+  return rows.map((r) => ({ id: r.id, name: r.name, message: r.message, at: Date.parse(r.created_at) }));
+};

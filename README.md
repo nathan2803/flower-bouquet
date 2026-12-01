@@ -27,7 +27,7 @@ npm run build     # static site in dist/
 
 Open the site. The main page is the **maker**:
 
-1. Type who it's to, who it's from, and your message. You can also change the line above their
+1. Type who it's to, who it's from, and your message (up to 300 characters). You can also change the line above their
    name and the sign-off before yours (left blank, it stays “with love,”).
 2. Pick a ready-made mix, a holder (paper wrap, basket, vase, hatbox, hand-tied) and a shape.
 3. Add flowers from the picture picker (pick a number to add several at once), remove and
@@ -94,6 +94,18 @@ printed one to a page or as many as fit on A4 or Letter with cut marks. In the p
 the scale at 100%, or choose **Save as PDF**. Wallet and other small cards make a very fine code,
 so scan a printed one before giving it. The code is in `src/card/` (`layout.ts` places everything,
 `GiftCard.tsx` draws it, `print.ts` prints it).
+
+## Replies
+
+Whoever opens a gift can press **Reply**; the sender reads it under **Replies** in the maker. The
+sender's browser keeps a random key, gift links carry only a hash of it, and the database lets a
+reply be read only by a request holding the key. Clearing the browser's data loses the key, and
+with it the way to read old replies. Anyone with a gift link can reply under any name.
+
+It needs a Supabase project: run `supabase/migrations` against it, then put the project URL and
+publishable key in `src/replies/config.ts` (`VITE_SUPABASE_URL` and `VITE_SUPABASE_KEY` override
+them). A free Supabase project pauses after about a week of low activity; while paused, replies
+fail until it is restored in the dashboard.
 
 ## Tests
 

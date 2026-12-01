@@ -5,6 +5,7 @@ import {
   CENTER_TYPES, DEFAULT_PALETTE, FLOWER_LABELS, PETAL_DEFAULTS, PRESETS, VIDEO, defaultBouquetProps, type PresetName,
 } from './bouquet/config';
 import { autoArrange } from './bouquet/arrange';
+import { noteLayout } from './bouquet/card';
 import { FLOWER_TYPES, layoutFlowers } from './bouquet/flowers';
 import { FONTS } from './bouquet/fonts';
 import type { Arrangement, BouquetProps, ContainerType, FlowerSpec, FlowerType, Palette } from './bouquet/types';
@@ -20,6 +21,9 @@ import { bouquetImage } from './maker/snapshot';
 import { SentList } from './maker/SentList';
 import { loadSent, recordSent, type SentHow } from './maker/sent';
 import { MAX_FLOWERS, MAX_MESSAGE, giftLink, readPastedLink } from './share';
+import { boxOf, myReplyKey } from './replies/api';
+import { repliesOn } from './replies/config';
+import { Replies, useReplies } from './replies/Replies';
 import { clearDraft, draftFromGift, loadDraft, saveDraft, type Draft } from './maker/draft';
 
 /** The frame the preview rests on: everything open, card showing. */
@@ -174,6 +178,14 @@ export const Builder: React.FC = () => {
   const playerRef = useRef<PlayerRef>(null);
   const qrRef = useRef<SVGSVGElement>(null);
 
+  const replies = useReplies();
+  // Gift links carry this browser's reply box, so replies find their way back.
+  const [replyBox, setReplyBox] = useState<string>();
+  useEffect(() => {
+    const key = repliesOn ? myReplyKey() : null;
+    if (key) boxOf(key).then(setReplyBox, () => undefined);
+  }, []);
+
   const gift: BouquetProps = useMemo(
     () => ({
       ...defaultBouquetProps,
@@ -186,8 +198,9 @@ export const Builder: React.FC = () => {
       arrangement: draft.arrangement,
       palette: draft.palette,
       flowers: draft.flowers,
+      ...(replyBox ? { replyBox } : {}),
     }),
-    [draft],
+    [draft, replyBox],
   );
   const link = useMemo(() => giftLink(gift), [gift]);
   const look = useMemo(() => qrLook(gift), [gift]);
@@ -383,6 +396,7 @@ export const Builder: React.FC = () => {
               container={draft.container}
               arrangement={draft.arrangement}
               active={active}
+              shrink={noteLayout(gift.message).bouquet}
               onStart={setActive}
               onMove={(i, x, y) => setFlower(i, { ...draft.flowers[i], x, y })}
             />
@@ -398,6 +412,11 @@ export const Builder: React.FC = () => {
         <header className="maker__intro">
           <h1 style={{ fontFamily: FONTS.serif }}>Make a bouquet</h1>
           <p>Choose the flowers, write a note, then send the link. It opens as an animated gift.</p>
+          {replies.list.length > 0 && (
+            <a className="replies__jump" href="#replies">
+              {replies.list.length === 1 ? 'You have a reply' : `You have ${replies.list.length} replies`}
+            </a>
+          )}
           <div className="intro__tools">
             <p className="hint">{restored ? 'Picked up where you left off. ' : ''}Your bouquet is saved on this device as you go.</p>
             <button type="button" className="btn btn--quiet" onClick={startOver}>
@@ -466,7 +485,7 @@ export const Builder: React.FC = () => {
             <label className="field field--wide">
               <span>Message</span>
               <textarea
-                rows={3}
+                rows={draft.message.length > 140 ? 6 : 3}
                 value={draft.message}
                 maxLength={MAX_MESSAGE}
                 placeholder="Happy birthday! Thank you for making ordinary days feel like spring."
@@ -660,6 +679,8 @@ export const Builder: React.FC = () => {
 
           {ready && <CardMaker gift={gift} link={link} onPrint={() => track('print')} />}
         </section>
+
+        {repliesOn && <Replies {...replies} />}
 
         <SentList
           sent={sent}

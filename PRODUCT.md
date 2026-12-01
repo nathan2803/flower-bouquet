@@ -31,6 +31,8 @@ from that composition.
 ## Capabilities and Constraints
 
 - Existing: maker, gift link, share, QR code PNG (1200 × 1500), Save as image (1080 × 1920 JPEG).
+- The typed message holds up to 300 characters (raised from 140 on 1 Dec 2026). A note longer than
+  four lines gets a taller, wider note card; shorter ones look as before.
 - Each bouquet has its own link, so its own QR code.
 - Confirmed for the printable gift card (1 Dec 2026):
   - A print option inside the maker, working for every bouquet.
@@ -54,6 +56,13 @@ from that composition.
 - Existing visual identity in code: Fraunces (serif) and Caveat (handwriting), warm paper
   background, and colours taken from each bouquet.
 - Flowers, wrap and note card are drawn in inline SVG; there are no image files.
+
+## Replies (decided 1 Dec 2026)
+
+- A gift made after replies are switched on carries a Reply button. The reply (name and up to 300
+  characters) is stored in Supabase, the one exception to "no account, server or upload".
+- Only the browser that made the gift can read replies; there are still no accounts.
+- Links sent earlier have no Reply button.
 
 ## Evidence on Hand
 

@@ -131,6 +131,15 @@ describe('new links', () => {
     expect(b64(packGift(EVERYTHING))).toBe(EVERYTHING_B);
   });
 
+  it('carry a reply box only when there is one, after everything else', () => {
+    const replyBox = '0123456789abcdef01234567';
+    const bytes = packGift({ ...SIMPLE, replyBox });
+    expect(b64(bytes.slice(0, -13))).toBe(SIMPLE_B);
+    expect(unpackGift(b64(bytes))!.replyBox).toBe(replyBox);
+    expect(unpackGift(SIMPLE_B)!.replyBox).toBeUndefined();
+    expect(packGift({ ...SIMPLE, replyBox: 'not a box' })).toEqual(packGift(SIMPLE));
+  });
+
   it('round-trip every ready-made bouquet', () => {
     for (const [name, { title: _title, ...preset }] of Object.entries(PRESETS)) {
       const gift: BouquetProps = { ...defaultBouquetProps, ...preset, recipientName: 'Amelia', senderName: 'Theo' };
