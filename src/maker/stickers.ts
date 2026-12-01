@@ -92,6 +92,36 @@ const DRAW: Record<HeadType, (t: Tones) => Shape[]> = {
       disc(x, y, 2.4, t.lighter),
     ]);
   },
+  gardenRose: (t) => [
+    ...ring(6, petal(43, 21), t.petal),
+    ...ring(5, petal(31, 16), t.light, 34),
+    ...ring(4, petal(20, 11), t.petal, 12),
+    disc(50, 50, 8, t.light),
+    { d: 'M46,49c1,-6 10,-5 9,2c-1,6 -11,6 -11,0', f: 'none', s: t.line, sw: 2 },
+  ],
+  spiderMum: (t) => [...ring(18, petal(46, 4), t.petal), ...ring(14, petal(33, 3.6), t.light, 10), ...ring(10, petal(20, 3.2), t.petal, 4), disc(50, 50, 8, t.lighter)],
+  cymbidium: (t) => [
+    ...[0, 128, -128].map((a): Shape => ({ d: petal(45, 15, true), f: t.petal, t: `translate(50 50) rotate(${a})` })),
+    ...[68, -68].map((a): Shape => ({ d: petal(39, 12, true), f: t.light, t: `translate(50 50) rotate(${a})` })),
+    { d: 'M42,52C32,66 38,82 50,78C62,82 68,66 58,52Z', f: t.lighter },
+    ...dots(5, 6, 1.8, t.line, 20).map((d): Shape => ({ ...d, t: 'translate(0 18)' })),
+    disc(50, 47, 6, t.lighter),
+  ],
+  anthurium: (t) => [
+    { d: 'M50,84C40,96 10,92 8,64C4,36 26,24 50,6C74,24 96,36 92,64C90,92 60,96 50,84Z', f: t.petal },
+    { d: 'M50,80C52,56 50,34 50,16M50,70C36,64 24,64 18,54M50,70C64,64 76,64 82,54M50,50C40,40 32,38 28,30M50,50C60,40 68,38 72,30', f: 'none', s: t.line, sw: 1.6, o: 0.8 },
+    { d: 'M47,70C46,56 50,42 60,32', f: 'none', s: t.lighter, sw: 9 },
+  ],
+  hellebore: (t) => [...ring(5, petal(44, 24), t.petal), ...ring(5, petal(24, 9), t.light), disc(50, 50, 8, t.light), ...dots(10, 12, 2.4, t.center)],
+  greenTrick: (t) => [frill(46, 9, 26, t.petal, true), frill(34, 8, 18, t.light, true), frill(21, 6, 12, t.petal, true), frill(10, 4, 8, t.lighter, true)],
+  succulent: (t) => [...ring(9, petal(45, 14, true), t.petal), ...ring(7, petal(32, 12, true), t.light, 24), ...ring(5, petal(19, 8, true), t.petal, 8), disc(50, 50, 4, t.lighter)],
+  snowball: (t) => {
+    const at: [number, number][] = [[50, 50], [50, 23], [73, 36], [73, 64], [50, 77], [27, 64], [27, 36]];
+    return at.flatMap(([x, y], k) => [
+      ...[0, 72, 144, 216, 288].map((a): Shape => ({ d: petal(13, 7), f: k % 2 ? t.light : t.petal, t: `translate(${x} ${y}) rotate(${a + k * 20})` })),
+      disc(x, y, 2.6, t.lighter),
+    ]);
+  },
 };
 
 /** Default flower centres when the bouquet doesn't set one. */
@@ -102,6 +132,7 @@ const CENTRE: Partial<Record<HeadType, string>> = {
   anemone: '#4A4560',
   lily: '#C8743A',
   ranunculus: '#9DBF8E',
+  hellebore: '#E8CF62',
 };
 
 export const stickerFlower = (type: HeadType, color: string, deep: string, center?: string): Shape[] =>

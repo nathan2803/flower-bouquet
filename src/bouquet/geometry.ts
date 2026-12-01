@@ -8,11 +8,20 @@ export const CX = 540;
 export const TIE_Y = 1250;
 export const STEM_BASE_Y = 1520;
 
+/**
+ * Soft shading for a filled shape, laid over its own bounding box. Linear runs
+ * from the bottom (`a`, a petal's base) to the top (`b`, its tip); `radial`
+ * runs from a highlight a little up and left (`a`) out to the edge (`b`).
+ */
+export type Grad = { a: string; b: string; ao?: number; bo?: number; radial?: boolean };
+
 /** One SVG path. Everything in the bouquet is made of these. */
 export type Shape = {
   d: string;
   /** fill */
   f?: string;
+  /** gradient fill; `f` stays the flat colour for anything that can't draw one */
+  g?: Grad;
   /** stroke */
   s?: string;
   /** stroke width */

@@ -105,7 +105,7 @@ const Head: React.FC<{ type: HeadType; color: string; line: string; x: number; y
 const LEAF = 'M0,0C3,-3 3.5,-8 0,-11C-3.5,-8 -3,-3 0,0Z';
 
 /** Heads whose shape turns to specks at corner size. */
-const FUSSY: HeadType[] = ['hydrangea', 'lily'];
+const FUSSY: HeadType[] = ['hydrangea', 'lily', 'cymbidium', 'snowball', 'greenTrick'];
 
 /** A small cluster tucked into a corner: a quiet echo of a garden border. */
 const Cluster: React.FC<{ r: number; type: HeadType; colors: CardColors; second: string }> = ({ r, type, colors, second }) => {

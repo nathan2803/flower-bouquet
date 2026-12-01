@@ -3,6 +3,7 @@
  * (`tie`), how far down they run (`baseY`), where the bow sits, and what it
  * draws behind the stems (`back`) and in front of them (`front`).
  */
+import { floristBackShapes, floristFrontShapes } from './floristWrap';
 import { bezLength, dark, ell, light, lerp, n, sc, vis, withTransform, type Cubic, type Shape } from './geometry';
 import { SPRINGS, T, gustBend, type Clock } from './timing';
 import type { ContainerType, Palette } from './types';
@@ -151,6 +152,7 @@ export const CONTAINERS: Record<ContainerType, ContainerDef> = {
   vase: { tie: [540, 1185 - VASE_LIFT], baseY: 1585 - VASE_LIFT, bow: { x: 540, y: 1188 - VASE_LIFT, scale: 0.68 }, lift: VASE_LIFT, back: vaseBack, front: vaseFront },
   box: { tie: [540, 1360], baseY: 1480, bow: { x: 540, y: 1330, scale: 0.9 }, lift: 0, back: boxBack, front: boxFront },
   none: { tie: [540, 1250], baseY: 1560, bow: { x: 540, y: 1252, scale: 0.75 }, lift: 0, back: () => [], front: posyFront },
+  florist: { tie: [540, 1250], baseY: 1520, bow: { x: 540, y: 1268, scale: 1.14 }, lift: 0, back: floristBackShapes, front: floristFrontShapes },
 };
 
 /** The bow pops on after the band: knot, then loops (bouncy), then tails, which flutter in a breeze. */

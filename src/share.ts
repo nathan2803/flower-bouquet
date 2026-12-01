@@ -14,7 +14,7 @@ import { DEFAULT_PALETTE, defaultBouquetProps } from './bouquet/config';
 import { FLOWER_TYPES } from './bouquet/flowers';
 import type { Arrangement, BouquetProps, ContainerType, FlowerSpec, FlowerType, Palette } from './bouquet/types';
 
-const CONTAINERS: ContainerType[] = ['wrap', 'basket', 'vase', 'box', 'none'];
+const CONTAINERS: ContainerType[] = ['wrap', 'basket', 'vase', 'box', 'none', 'florist'];
 const ARRANGEMENTS: Arrangement[] = ['dome', 'tall', 'wide', 'cascade', 'posy'];
 const PALETTE_KEYS = Object.keys(DEFAULT_PALETTE) as (keyof Palette)[];
 export const MAX_FLOWERS = 24;
@@ -52,7 +52,7 @@ export const cleanFlower = (raw: unknown): FlowerSpec | null => {
 //   u8 version · u8 container<<5 | arrangement<<2 | hasHeading<<1 | hasSignoff
 //   u16 changed-palette mask, then 3 bytes per changed colour
 //   strings (varint length + UTF-8): to, from, message, [heading], [signoff]
-//   u8 flower count, then per flower a 24-bit header — type (5 bits), which
+//   u8 flower count, then per flower a 24-bit header — type (11 bits), which
 //   fields follow (10 bits), which colours are palette names (3 bits) — and
 //   the fields: colours as RGB or a palette index, x/y/tilt as int8 hundredths
 //   (tilt in degrees), scale as u8 hundredths, petals/leaves/delay as u8.
@@ -68,6 +68,8 @@ export const PACK_VERSION = 2;
 const PACK_TYPES: FlowerType[] = [
   'rose', 'tulip', 'daisy', 'ranunculus', 'lily', 'peony', 'sunflower', 'carnation', 'cosmos', 'hydrangea', 'anemone',
   'eucalyptus', 'babysBreath', 'lavender', 'fern', 'forgetMeNot', 'berries',
+  'gardenRose', 'spiderMum', 'cymbidium', 'anthurium', 'hellebore', 'greenTrick', 'succulent', 'snowball',
+  'monstera', 'bellsOfIreland', 'ruscus', 'silverDollar', 'amaranthus',
 ];
 const PACK_PALETTE: (keyof Palette)[] = [
   'background', 'rose', 'butter', 'sage', 'kraft', 'ink', 'tissue', 'ribbon', 'cream', 'wicker', 'glass', 'box',

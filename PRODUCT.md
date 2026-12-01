@@ -69,7 +69,7 @@ from that composition.
 
 ## Evidence on Hand
 
-- Nine preset bouquets (`src/bouquet/config.ts`) and the live drawing code (`src/bouquet/`).
+- Ten preset bouquets (`src/bouquet/config.ts`) and the live drawing code (`src/bouquet/`).
 - The QR renderer and flower stickers (`src/maker/QrCode.tsx`, `qr.ts`, `stickers.ts`).
 
 ## Product Principles

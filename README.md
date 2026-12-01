@@ -208,8 +208,8 @@ flowers are drawn in front.
 
 ### Presets
 
-`PRESETS` in `config.ts` holds nine ready-made compositions (`classic`, `blush`, `sunday`, `lavender`,
-`sunflowerBasket`, `lilyVase`, `peonyBox`, `wildflowerPosy`, `blueSkies`). Pick one in the maker, use one
+`PRESETS` in `config.ts` holds ten ready-made compositions (`classic`, `blush`, `sunday`, `lavender`,
+`sunflowerBasket`, `lilyVase`, `peonyBox`, `wildflowerPosy`, `blueSkies`, `greenGarden`). Pick one in the maker, use one
 in code (`{ ...defaultBouquetProps, ...PRESETS.peonyBox }`), or copy one as the starting point for your own.
 
 ## Rendering an MP4 with your text

@@ -24,6 +24,14 @@ const HEAD_RADIUS: Partial<Record<FlowerType, number>> = {
   cosmos: 90,
   hydrangea: 82,
   anemone: 86,
+  gardenRose: 100,
+  spiderMum: 104,
+  cymbidium: 108,
+  anthurium: 100,
+  hellebore: 90,
+  greenTrick: 78,
+  succulent: 98,
+  snowball: 92,
 };
 
 export const headRadius = (f: FlowerSpec) =>
@@ -105,7 +113,7 @@ export const autoArrange = (specs: FlowerSpec[], arrangement: Arrangement = 'dom
 
   // ---- greenery to the sides, sprays across the top ----
   const fillers = out.filter((f) => !isHead(f));
-  const wideTypes: FlowerType[] = ['eucalyptus', 'fern'];
+  const wideTypes: FlowerType[] = ['eucalyptus', 'fern', 'monstera', 'ruscus', 'silverDollar'];
   const place = (group: FlowerSpec[], angles: number[], radius: [number, number]) => {
     const taken = group.filter(placed).map((f) => Math.atan2(f.y! - 0.42, f.x!));
     const free = group.filter((f) => !placed(f));

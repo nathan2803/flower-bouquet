@@ -20,6 +20,10 @@ export const FLOWER_SWATCHES: { hex: string; name: string }[] = [
   { hex: '#8FB3E3', name: 'Sky' },
   { hex: '#8FA893', name: 'Sage' },
   { hex: '#6F8F6A', name: 'Fern' },
+  { hex: '#DCE8BC', name: 'Celadon' },
+  { hex: '#C3D672', name: 'Chartreuse' },
+  { hex: '#93B84F', name: 'Apple green' },
+  { hex: '#4C7F3D', name: 'Leaf green' },
 ];
 
 /** Extra neutrals for paper, containers and backgrounds. */
@@ -30,6 +34,7 @@ export const PAPER_SWATCHES: { hex: string; name: string }[] = [
   { hex: '#C49A6C', name: 'Wicker' },
   { hex: '#CFE3E0', name: 'Sea glass' },
   { hex: '#E7C6C0', name: 'Rose box' },
+  { hex: '#3E5A44', name: 'Forest' },
 ];
 
 const COLUMNS = 6;

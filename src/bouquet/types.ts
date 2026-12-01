@@ -10,15 +10,34 @@ export type HeadType =
   | 'carnation'
   | 'cosmos'
   | 'hydrangea'
-  | 'anemone';
+  | 'anemone'
+  | 'gardenRose'
+  | 'spiderMum'
+  | 'cymbidium'
+  | 'anthurium'
+  | 'hellebore'
+  | 'greenTrick'
+  | 'succulent'
+  | 'snowball';
 
 /** Greenery and sprays that grow along their stem. */
-export type FillerType = 'eucalyptus' | 'babysBreath' | 'lavender' | 'fern' | 'forgetMeNot' | 'berries';
+export type FillerType =
+  | 'eucalyptus'
+  | 'babysBreath'
+  | 'lavender'
+  | 'fern'
+  | 'forgetMeNot'
+  | 'berries'
+  | 'monstera'
+  | 'bellsOfIreland'
+  | 'ruscus'
+  | 'silverDollar'
+  | 'amaranthus';
 
 export type FlowerType = HeadType | FillerType;
 
 /** What holds the flowers. */
-export type ContainerType = 'wrap' | 'basket' | 'vase' | 'box' | 'none';
+export type ContainerType = 'wrap' | 'basket' | 'vase' | 'box' | 'none' | 'florist';
 
 /** The overall shape the flowers make (used for spacing and auto-placement). */
 export type Arrangement = 'dome' | 'tall' | 'wide' | 'cascade' | 'posy';
@@ -64,9 +83,9 @@ export type PaletteKey = keyof Palette;
 export type FlowerSpec = {
   type: FlowerType;
   color?: string;
-  /** Centre / throat colour (daisy, sunflower, cosmos, anemone, lily, ranunculus). */
+  /** Centre / throat colour (daisy, sunflower, cosmos, anemone, lily, ranunculus, spider mum, cymbidium, anthurium, hellebore, succulent). */
   centerColor?: string;
-  /** Petal count (daisy, sunflower, cosmos, anemone, lily). */
+  /** Petal count (daisy, sunflower, cosmos, anemone, lily, spider mum, hellebore). */
   petals?: number;
   /** Leaves on the stem, 0–3. Defaults per type. */
   leaves?: number;

@@ -44,8 +44,9 @@ export const BouquetComposition: React.FC<BouquetCompositionProps> = ({
   gusts = [],
   reducedMotion = false,
 }) => {
-  const palette: Palette = { ...DEFAULT_PALETTE, ...paletteOverrides };
-  const paletteKey = JSON.stringify(palette);
+  const paletteKey = JSON.stringify({ ...DEFAULT_PALETTE, ...paletteOverrides });
+  // The same object until a colour changes, so settled flowers aren't redrawn.
+  const palette = useMemo<Palette>(() => JSON.parse(paletteKey), [paletteKey]);
   const flowersKey = JSON.stringify(flowers);
   const box = CONTAINERS[container] ? container : 'wrap';
   const calm: Calm = { sway: reducedMotion ? 0.35 : 1 };

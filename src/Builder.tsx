@@ -52,6 +52,7 @@ const CONTAINER_OPTIONS: { value: ContainerType; label: string }[] = [
   { value: 'vase', label: 'Vase' },
   { value: 'box', label: 'Hatbox' },
   { value: 'none', label: 'Hand-tied' },
+  { value: 'florist', label: 'Florist wrap' },
 ];
 
 const ARRANGEMENT_OPTIONS: { value: Arrangement; label: string }[] = [
@@ -65,6 +66,7 @@ const ARRANGEMENT_OPTIONS: { value: Arrangement; label: string }[] = [
 /** Which palette colour the container uses, and what to call it. */
 const CONTAINER_COLOR: Partial<Record<ContainerType, { key: keyof Palette; label: string }>> = {
   wrap: { key: 'kraft', label: 'Paper' },
+  florist: { key: 'kraft', label: 'Paper' },
   basket: { key: 'wicker', label: 'Basket' },
   vase: { key: 'glass', label: 'Glass' },
   box: { key: 'box', label: 'Hatbox' },

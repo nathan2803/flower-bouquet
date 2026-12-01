@@ -4,6 +4,10 @@
  * the stem, behind the heads). To add your own type, add it to HeadType or
  * FillerType in types.ts and give it an entry here.
  */
+import {
+  amaranthus, anthurium, bellsOfIreland, cymbidium, gardenRose, greenTrick, hellebore, lushLeaf, monstera, ruscus,
+  silverDollar, snowball, spiderMum, succulent,
+} from './botanicals';
 import { CONTAINERS } from './containers';
 import {
   CX,
@@ -14,10 +18,10 @@ import { SPRINGS, T, gustBend, wave, type Clock } from './timing';
 import type { Arrangement, ContainerType, FlowerSpec, FlowerType, Palette } from './types';
 
 /** Bloom progress for a petal that opens `delay` frames after its flower starts. */
-type Bloom = (delay: number) => number;
+export type Bloom = (delay: number) => number;
 type HeadOptions = { center?: string; petals?: number };
-type Head = (color: string, bloom: Bloom, pal: Palette, o: HeadOptions) => Shape[];
-type Filler = (el: LaidOutFlower, ck: Clock, pal: Palette) => Shape[];
+export type Head = (color: string, bloom: Bloom, pal: Palette, o: HeadOptions) => Shape[];
+export type Filler = (el: LaidOutFlower, ck: Clock, pal: Palette) => Shape[];
 
 type FlowerDef = {
   /** Palette key or hex used when a spec gives no colour. */
@@ -30,6 +34,10 @@ type FlowerDef = {
   leafSize?: [number, number];
   head?: Head;
   filler?: Filler;
+  /** Shaded, veined leaves and a highlighted stem (the botanical set). */
+  lush?: boolean;
+  /** Stroke width of the stem, when the default is wrong for the plant. */
+  stem?: number;
   /** Faces along its stem (tulip) instead of facing the viewer. */
   followStem?: boolean;
 };
@@ -401,6 +409,19 @@ export const FLOWER_TYPES: Record<FlowerType, FlowerDef> = {
   fern: { color: '#6F8F6A', scale: 1, filler: fern },
   forgetMeNot: { color: '#8FB3E3', scale: 1, filler: forgetMeNot },
   berries: { color: '#C8574D', scale: 1, filler: berries },
+  gardenRose: { color: '#BDD488', scale: 0.98, leaves: 2, lush: true, head: gardenRose },
+  spiderMum: { color: '#ACCB42', scale: 0.95, leaves: 2, leafSize: [1, 0.8], lush: true, head: spiderMum },
+  cymbidium: { color: '#B4CB54', scale: 0.95, leaves: 1, leafSize: [1.6, 0.5], lush: true, head: cymbidium },
+  anthurium: { color: '#7FA83A', scale: 0.92, leaves: 1, leafSize: [1.4, 1.1], lush: true, head: anthurium },
+  hellebore: { color: '#CDDD9E', scale: 0.88, leaves: 2, leafSize: [1.2, 0.7], lush: true, head: hellebore },
+  greenTrick: { color: '#699B2C', scale: 0.82, leaves: 2, leafSize: [1.1, 0.5], lush: true, head: greenTrick },
+  succulent: { color: '#94BBA4', scale: 0.82, leaves: 0, lush: true, head: succulent },
+  snowball: { color: '#BCD86A', scale: 0.95, leaves: 2, leafSize: [1.3, 1.3], lush: true, head: snowball },
+  monstera: { color: '#2F6B39', scale: 1, lush: true, stem: 8, filler: monstera },
+  bellsOfIreland: { color: '#A3C766', scale: 1, lush: true, stem: 6, filler: bellsOfIreland },
+  ruscus: { color: '#4C7F3D', scale: 1, lush: true, filler: ruscus },
+  silverDollar: { color: '#8DAE9C', scale: 1, lush: true, filler: silverDollar },
+  amaranthus: { color: '#A5C25C', scale: 1, lush: true, filler: amaranthus },
 };
 
 export const FLOWER_TYPE_NAMES = Object.keys(FLOWER_TYPES) as FlowerType[];
@@ -517,17 +538,29 @@ export const swayAngle = (e: LaidOutFlower, ck: Clock, calm: Calm) => {
   return env * 1.8 * calm.sway * wave(ck.frame, 6, e.phase) + gustBend(ck, lag) * (e.def.head ? 0.9 : 1.15);
 };
 
-const swayTransform = (e: LaidOutFlower, ck: Clock, calm: Calm) =>
+export const swayTransform = (e: LaidOutFlower, ck: Clock, calm: Calm) =>
   `rotate(${n(swayAngle(e, ck, calm))} ${e.tie[0]} ${e.tie[1]})`;
 
-export const stemShapes = (e: LaidOutFlower, ck: Clock, pal: Palette, calm: Calm): Shape[] => {
+/**
+ * Once this long has passed, a stem (or head) has finished growing and its
+ * shapes never change again: only the transform that sways the whole thing does.
+ */
+export const stemSettled = (e: LaidOutFlower) => e.start + 130;
+export const headSettled = (e: LaidOutFlower) => e.bloom + 110;
+
+/** The stem, leaves and any filler, before swaying. */
+export const stemLocal = (e: LaidOutFlower, ck: Clock, pal: Palette): Shape[] => {
   const grow = ck.ramp(e.start, e.start + T.stemGrow, 'out');
   if (grow <= 0) return [];
   const out: Shape[] = [];
   const L = bezLength(e.curve);
   const stemColor = e.stemColor ?? (e.type === 'eucalyptus' ? mix(dark(pal.sage, 0.22), '#7A6A58', 0.35) : dark(pal.sage, 0.22));
-  const width = e.def.head ? 6.5 : e.type === 'babysBreath' || e.type === 'forgetMeNot' ? 3.2 : 4.5;
+  const width = e.def.stem ?? (e.def.head ? 6.5 : e.type === 'babysBreath' || e.type === 'forgetMeNot' ? 3.2 : 4.5);
   out.push({ d: bezPath(e.curve), s: stemColor, sw: width, da: n(L), dof: n(L * (1 - grow)) });
+  if (e.def.lush) {
+    // light down one side, so the stem reads as round
+    out.push({ d: bezPath(e.curve), s: light(stemColor, 0.34), sw: width * 0.32, o: 0.7, da: n(L), dof: n(L * (1 - grow)), t: 'translate(-1.4 0)' });
+  }
 
   const [lw, lh] = e.def.leafSize ?? [1, 1];
   for (let k = 0; k < e.leaves; k++) {
@@ -537,24 +570,41 @@ export const stemShapes = (e: LaidOutFlower, ck: Clock, pal: Palette, calm: Calm
     const v = ck.spring(e.start + t * T.stemGrow * 0.7, SPRINGS.bloom);
     const s = v * 0.95 * e.scale;
     const tt = `translate(${n(px)} ${n(py)}) rotate(${n(bezAngle(e.curve, t) + side * 58)}) scale(${sc(s * lw)} ${sc(s * lh)})`;
+    if (e.def.lush) {
+      out.push(...lushLeaf(pal.sage, 84, 22, v, tt));
+      continue;
+    }
     out.push({ d: LEAF, f: pal.sage, s: dark(pal.sage, 0.22), sw: 1.2, o: vis(v), t: tt });
     out.push({ d: LEAF_RIB, s: light(pal.sage, 0.35), sw: 1.4, o: n(0.75 * clamp01(v)), t: tt });
   }
 
   if (e.def.filler) out.push(...e.def.filler(e, ck, pal));
-  return withTransform(out, swayTransform(e, ck, calm));
+  return out;
 };
 
-export const headShapes = (e: LaidOutFlower, ck: Clock, pal: Palette, calm: Calm): Shape[] => {
+export const stemShapes = (e: LaidOutFlower, ck: Clock, pal: Palette, calm: Calm): Shape[] =>
+  withTransform(stemLocal(e, ck, pal), swayTransform(e, ck, calm));
+
+/** The head around its own centre, before placing and swaying. */
+export const headLocal = (e: LaidOutFlower, ck: Clock, pal: Palette): Shape[] => {
   if (!e.def.head || ck.frame < e.bloom) return [];
   const bloom: Bloom = (delay) => ck.spring(e.bloom + delay, SPRINGS.bloom);
+  return e.def.head(e.color, bloom, pal, { center: e.center, petals: e.petals });
+};
+
+/** Where the head sits this frame: swayed with its stem, nodding a little. */
+export const headTransform = (e: LaidOutFlower, ck: Clock, calm: Calm) => {
   const env = ck.ramp(T.sway[0], T.sway[1], 'inOut');
   const tilt = e.tilt ?? (e.def.followStem ? bezAngle(e.curve, 1) + 90 : ((e.hx - CX) / 340) * 12);
   const lag = ((e.hx - 200) / 680) * 8 + 5;
   const wobble = env * 2.4 * calm.sway * wave(ck.frame, 9, e.phase * 1.3) + gustBend(ck, lag) * 0.7;
   const place = `translate(${n(e.hx)} ${n(e.hy)}) rotate(${n(tilt + wobble)}) scale(${n(e.scale)})`;
-  const local = e.def.head(e.color, bloom, pal, { center: e.center, petals: e.petals });
-  return withTransform(withTransform(local, place), swayTransform(e, ck, calm));
+  return `${swayTransform(e, ck, calm)} ${place}`;
+};
+
+export const headShapes = (e: LaidOutFlower, ck: Clock, pal: Palette, calm: Calm): Shape[] => {
+  const local = headLocal(e, ck, pal);
+  return local.length ? withTransform(local, headTransform(e, ck, calm)) : local;
 };
 
 /** Turns a point on the 1080 × 1920 canvas back into a flower's normalised x / y. */
