@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { boxOf, myReplyKey, privateLink, replyKeys, takePrivateLink } from '../src/replies/api';
+import { WrongPassword, boxOf, readAllReplies } from '../src/replies/api';
 
 describe('reply box', () => {
   it('is the hash the database rule checks', async () => {
@@ -9,30 +9,14 @@ describe('reply box', () => {
   });
 });
 
-describe('private link', () => {
-  const store = new Map<string, string>();
-  const at = { origin: 'https://x.test', pathname: '/maker/', search: '', hash: '' };
-  Object.assign(globalThis, {
-    localStorage: { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, v) },
-    location: at,
-    history: { replaceState: () => void (at.hash = '') },
-  });
-  const other = 'ab'.repeat(32);
-
-  it('adopts the key only when confirmed, and keeps the old one', () => {
-    const mine = myReplyKey()!;
-    at.hash = privateLink(other).slice(privateLink(other).indexOf('#'));
-    expect(takePrivateLink(() => false)).toBe(false);
-    expect(replyKeys()).toEqual([mine]);
-
-    at.hash = `#key=${other}`;
-    expect(takePrivateLink(() => true)).toBe(true);
-    expect(replyKeys()).toEqual([other, mine]);
-    expect(at.hash).toBe('');
-  });
-
-  it('ignores anything else after #', () => {
-    at.hash = '#replies';
-    expect(takePrivateLink(() => true)).toBe(false);
+describe('owner password', () => {
+  it('tells a wrong password apart from a failure', async () => {
+    const answer = (status: number) => (globalThis.fetch = async () => new Response('[]', { status }));
+    answer(403);
+    await expect(readAllReplies('nope')).rejects.toBeInstanceOf(WrongPassword);
+    answer(500);
+    await expect(readAllReplies('nope')).rejects.not.toBeInstanceOf(WrongPassword);
+    answer(200);
+    await expect(readAllReplies('right')).resolves.toEqual([]);
   });
 });

@@ -97,11 +97,20 @@ so scan a printed one before giving it. The code is in `src/card/` (`layout.ts` 
 
 ## Replies
 
-Whoever opens a gift can press **Reply**; the sender reads it under **Replies** in the maker. The
-sender's browser keeps a random key, gift links carry only a hash of it, and the database lets a
-reply be read only by a request holding the key. **Copy private link** under Replies moves the key to another browser
-(it travels after `#`, so it never reaches the web server). Clearing every browser that holds the
-key loses the way to read old replies. Anyone with a gift link can reply under any name.
+Whoever opens a gift can press **Reply**; no sign-in. The maker shows replies to gifts made in that
+browser (it keeps a random key, gift links carry only a hash of it, and the database checks it).
+The site's owner can read **every** reply from any browser with one password, set once in the
+Supabase SQL editor:
+
+```sql
+select private.set_owner_password('at least four random words');
+```
+
+After that, the maker can change it and set a security question that resets a forgotten one. Three
+wrong answers stop resets for 24 hours; running the line above again always works and clears the
+lock. Anyone who can answer the question can take over the password, so it should be hard to guess.
+
+Anyone with a gift link can reply under any name.
 
 It needs a Supabase project: run `supabase/migrations` against it, then put the project URL and
 publishable key in `src/replies/config.ts` (`VITE_SUPABASE_URL` and `VITE_SUPABASE_KEY` override

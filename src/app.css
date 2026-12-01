@@ -310,7 +310,25 @@ body {
   white-space: pre-wrap;
 }
 
-.replies__link {
+.owner {
+  margin-top: 24px;
+}
+
+.owner summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.owner__form {
+  display: grid;
+  gap: 12px;
+  max-width: 420px;
+  margin-top: 12px;
+}
+
+.owner__question {
+  margin: 12px 0 0;
+  font-weight: 600;
   overflow-wrap: anywhere;
 }
 
