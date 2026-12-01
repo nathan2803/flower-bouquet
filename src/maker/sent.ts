@@ -8,7 +8,7 @@ import type { BouquetProps, HeadType } from '../bouquet/types';
 import { giftCode, giftLink } from '../share';
 import { qrLook } from './qr';
 
-export type SentHow = 'link' | 'share' | 'qr' | 'image' | 'opened';
+export type SentHow = 'link' | 'share' | 'qr' | 'image' | 'opened' | 'print';
 
 export type SentGift = {
   /** The `?b=` code; one entry per distinct gift. */
@@ -27,7 +27,7 @@ export type SentGift = {
 
 const KEY = 'bouquet:sent:v1';
 const MAX = 100;
-const HOW: SentHow[] = ['link', 'share', 'qr', 'image', 'opened'];
+const HOW: SentHow[] = ['link', 'share', 'qr', 'image', 'opened', 'print'];
 
 export const loadSent = (): SentGift[] => {
   try {

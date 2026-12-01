@@ -34,7 +34,9 @@ export const FlowerPicker: React.FC<{
   palette: Palette;
   color?: string;
   label: string;
-}> = ({ value, onChange, palette, color, label }) => {
+  /** Which flowers to offer; all of them by default. */
+  types?: FlowerType[];
+}> = ({ value, onChange, palette, color, label, types = FLOWER_TYPE_NAMES }) => {
   const [open, setOpen] = useState(false);
   const wrap = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
@@ -47,9 +49,9 @@ export const FlowerPicker: React.FC<{
       if (!wrap.current?.contains(e.target as Node)) setOpen(false);
     };
     document.addEventListener('pointerdown', onDown);
-    items.current[FLOWER_TYPE_NAMES.indexOf(value)]?.focus();
+    items.current[types.indexOf(value)]?.focus();
     return () => document.removeEventListener('pointerdown', onDown);
-  }, [open, value]);
+  }, [open, value, types]);
 
   const pick = (t: FlowerType) => {
     onChange(t);
@@ -58,7 +60,7 @@ export const FlowerPicker: React.FC<{
   };
 
   const onKey = (e: React.KeyboardEvent, i: number) => {
-    const n = FLOWER_TYPE_NAMES.length;
+    const n = types.length;
     const step: Record<string, number> = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: COLUMNS, ArrowUp: -COLUMNS };
     if (e.key in step) {
       e.preventDefault();
@@ -94,7 +96,7 @@ export const FlowerPicker: React.FC<{
       {open && (
         <div className="picker__panel" id={panelId} role="dialog" aria-label={label}>
           <div className="picker__grid">
-            {FLOWER_TYPE_NAMES.map((t, i) => (
+            {types.map((t, i) => (
               <button
                 key={t}
                 ref={(el) => {

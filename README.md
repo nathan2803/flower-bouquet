@@ -36,8 +36,8 @@ Open the site. The main page is the **maker**:
    greenery goes to the sides and sprays across the top. Each flower also has size, tilt, leaves,
    and (for some) petals and centre colour.
 4. Set the ribbon, container and other colours.
-5. Tap **Copy gift link** (or **Share…** on a phone) and send it, or **Download QR code** to print
-   it on a card. **Save as image** makes a 1080 × 1920 JPEG of the finished bouquet for a
+5. Tap **Copy gift link** (or **Share…** on a phone) and send it, or print a **Printable card** to
+   hand over. **Download QR code** saves just the code, and **Save as image** makes a 1080 × 1920 JPEG of the finished bouquet for a
    story or status.
 
 Your bouquet is saved in this browser as you go (localStorage, nothing is uploaded), so a
@@ -81,12 +81,27 @@ colours kept light so a camera can't mistake it for a corner eye. It was checked
 browser's barcode reader across every preset, 11 flower types × 8 colours, long and short
 messages, at sizes from 320 to 1600 px and with blur. Still, scan your own before printing.
 
+### Printable card
+
+Under **Send it**, the card carries one flower of your choice, their name, ruled lines to write on,
+your sign-off and the QR code, with small flower clusters in two corners. The typed message is left
+off so it stays a surprise. The flower, its colour, the leaf and card colours and the sign-off all
+start from your bouquet and can be changed.
+
+**Download card** saves one card as a 300 dpi PNG (`download.ts`); **Print card** lays it out on paper.
+Sizes are A6, 5 × 7 in, A5, wallet (85.6 × 54 mm) or custom (54–297 mm), portrait or landscape,
+printed one to a page or as many as fit on A4 or Letter with cut marks. In the print window keep
+the scale at 100%, or choose **Save as PDF**. Wallet and other small cards make a very fine code,
+so scan a printed one before giving it. The code is in `src/card/` (`layout.ts` places everything,
+`GiftCard.tsx` draws it, `print.ts` prints it).
+
 ## Tests
 
 ```bash
 npm test
 ```
 
+`tests/card.test.ts` checks that nothing on the printable card overlaps or falls off, at every size.
 `tests/share.test.ts` holds real gift links frozen at the time they were made. It checks that
 current links still open the same gift and that retired links stay taken down. It runs before
 every deploy, so a change that would alter links people already have stops the deploy instead.
@@ -200,6 +215,7 @@ src/
   Builder.tsx              The maker page: live preview, flower list, colours, Copy link
   Gift.tsx                 Gift page: cover, music, breeze, endless hold
   share.ts                 Packs a design into the link and reads it back safely
+  card/                    The printable card: layout, drawing, colours, controls, printing
   maker/                   Pickers, drag handles, QR code, saved draft, Save as image, sent list
   Unavailable.tsx          The page for retired or broken links
 tests/share.test.ts        Frozen links that must keep opening

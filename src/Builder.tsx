@@ -12,6 +12,8 @@ import { LIVE_FRAMES } from './Gift';
 import { ColorPicker, FLOWER_SWATCHES, PAPER_SWATCHES } from './maker/ColorPicker';
 import { DragHandles } from './maker/DragHandles';
 import { FlowerPicker } from './maker/FlowerPicker';
+import { CardMaker } from './card/CardMaker';
+import { Choice } from './maker/Choice';
 import { qrLook } from './maker/qr';
 import { QrCode, qrCardPng } from './maker/QrCode';
 import { bouquetImage } from './maker/snapshot';
@@ -66,25 +68,6 @@ const CONTAINER_COLOR: Partial<Record<ContainerType, { key: keyof Palette; label
 
 const resolve = (c: string | undefined, pal: Palette) => (c && c in pal ? pal[c as keyof Palette] : c);
 const flowerColor = (f: FlowerSpec, pal: Palette) => resolve(f.color ?? FLOWER_TYPES[f.type].color, pal) ?? '#ffffff';
-
-/** A row of pill-shaped radio buttons. */
-function Choice<T extends string>({ legend, name, value, options, onChange }: {
-  legend: string; name: string; value: T; options: { value: T; label: string }[]; onChange: (v: T) => void;
-}) {
-  return (
-    <fieldset className="choices">
-      <legend>{legend}</legend>
-      <div className="choices__row">
-        {options.map((o) => (
-          <label key={o.value} className="choice">
-            <input type="radio" name={name} value={o.value} checked={value === o.value} onChange={() => onChange(o.value)} />
-            <span>{o.label}</span>
-          </label>
-        ))}
-      </div>
-    </fieldset>
-  );
-}
 
 const ALL_SWATCHES = [...PAPER_SWATCHES, ...FLOWER_SWATCHES];
 const CENTER_SWATCHES = [...FLOWER_SWATCHES, { hex: '#6B4423', name: 'Seed brown' }, { hex: '#2C2A4A', name: 'Ink blue' }];
@@ -616,7 +599,7 @@ export const Builder: React.FC = () => {
 
         <section className="panel-section send" aria-labelledby="sec-send">
           <h2 id="sec-send" style={{ fontFamily: FONTS.serif }}>Send it</h2>
-          {!ready && <p className="hint">Fill in who it’s to and from, and keep at least one flower.</p>}
+          {!ready && <p className="hint">Fill in who it’s to and from, and keep at least one flower. Your QR code and printable card then appear here.</p>}
           <div className="send__row">
             <button type="button" className="btn btn--primary" onClick={copy} disabled={!ready}>
               Copy gift link
@@ -674,6 +657,8 @@ export const Builder: React.FC = () => {
               </div>
             </div>
           )}
+
+          {ready && <CardMaker gift={gift} link={link} onPrint={() => track('print')} />}
         </section>
 
         <SentList

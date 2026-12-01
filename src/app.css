@@ -1283,3 +1283,100 @@ a.btn--quiet {
     min-height: 44px;
   }
 }
+
+/* ---------- printable card ---------- */
+.cardmaker {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 8px;
+  padding-top: 20px;
+  border-top: 1px dashed var(--line);
+}
+
+.cardmaker h3 {
+  margin: 0;
+  font-size: 19px;
+  font-weight: 500;
+}
+
+.cardmaker__body {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 24px;
+}
+
+.cardmaker__preview {
+  flex: 1 1 260px;
+  width: 100%;
+  margin: 0;
+  box-shadow: 0 1px 2px rgb(46 42 39 / 0.1), 0 14px 32px -12px rgb(46 42 39 / 0.3);
+}
+
+.cardmaker__controls {
+  flex: 1 1 260px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 16px;
+}
+
+.cardmaker__reset {
+  align-self: flex-start;
+  padding: 0;
+}
+
+.cardmaker__fill {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  font-size: 15px;
+}
+
+.cardmaker__fill input {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--ink);
+}
+
+.cardmaker__warn {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.printsheet {
+  display: none;
+}
+
+@media print {
+  html.printing,
+  html.printing body {
+    height: auto;
+    margin: 0;
+    padding: 0;
+    background: #fff;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  html.printing body > :not(.printsheet) {
+    display: none !important;
+  }
+
+  html.printing .printsheet {
+    display: block;
+  }
+
+  html.printing .printsheet svg {
+    display: block;
+  }
+
+  html.printing .printsheet svg svg {
+    display: inline;
+    overflow: hidden;
+  }
+}

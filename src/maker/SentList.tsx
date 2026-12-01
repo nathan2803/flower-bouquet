@@ -12,6 +12,7 @@ const HOW_LABEL: Record<SentHow, string> = {
   qr: 'QR code',
   image: 'image saved',
   opened: 'opened by you',
+  print: 'printable card',
 };
 
 const when = new Intl.DateTimeFormat(undefined, { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });

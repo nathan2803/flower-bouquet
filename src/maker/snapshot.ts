@@ -43,7 +43,7 @@ const asDataUrl = (url: string) => {
 };
 
 /** @font-face rules with the font files inlined. Missing fonts fall back quietly. */
-const fontCss = async () => {
+export const fontCss = async () => {
   const rules = await Promise.all(
     FACES.map(async ({ info, style, weight }) => {
       const url = (info.fonts as Record<string, Record<string, Record<string, string>>>)[style]?.[weight]?.latin;
