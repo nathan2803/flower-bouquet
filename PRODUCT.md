@@ -61,7 +61,8 @@ from that composition.
 
 - A gift made after replies are switched on carries a Reply button. The reply (name and up to 300
   characters) is stored in Supabase, the one exception to "no account, server or upload".
-- Only the browser that made the gift can read replies; there are still no accounts.
+- Only the sender can read replies: in the browser that made the gift, or in another one after
+  opening their private link there (decided 2 Dec 2026). There are still no accounts.
 - Links sent earlier have no Reply button.
 
 ## Evidence on Hand

@@ -310,6 +310,10 @@ body {
   white-space: pre-wrap;
 }
 
+.replies__link {
+  overflow-wrap: anywhere;
+}
+
 .replies__jump {
   display: inline-block;
   margin-bottom: 12px;

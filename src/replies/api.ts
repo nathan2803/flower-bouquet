@@ -10,18 +10,47 @@ export const REPLY_MAX = 300;
 export type Reply = { id: number; name: string; message: string; at: number };
 
 const STORE = 'bouquet:reply-key:v1';
+/** Keys this browser had before it opened a private link. Kept so nothing is lost. */
+const OLDER = 'bouquet:reply-keys-older:v1';
+const KEY = /^[0-9a-f]{64}$/;
 
 /** This browser's reading key, made on first use. Null if it can't be kept. */
 export const myReplyKey = (): string | null => {
   try {
     const old = localStorage.getItem(STORE);
-    if (old && /^[0-9a-f]{64}$/.test(old)) return old;
+    if (old && KEY.test(old)) return old;
     const key = [...crypto.getRandomValues(new Uint8Array(32))].map((b) => b.toString(16).padStart(2, '0')).join('');
     localStorage.setItem(STORE, key);
     return key;
   } catch {
     return null; // private browsing: a key that vanishes would lose replies
   }
+};
+
+/** Every key this browser can read with: the one new gifts use, then older ones. */
+export const replyKeys = (): string[] => {
+  const mine = myReplyKey();
+  if (!mine) return [];
+  const older = (localStorage.getItem(OLDER) ?? '').split(' ').filter((k) => KEY.test(k) && k !== mine);
+  return [mine, ...older];
+};
+
+/** The key travels after `#`, which browsers don't send to the web server. */
+export const privateLink = (key: string) => `${location.origin}${location.pathname}#key=${key}`;
+
+/**
+ * If the address is a private link, adopt its key. It must be confirmed:
+ * someone else's link would send your future replies to them.
+ */
+export const takePrivateLink = (confirmed: () => boolean): boolean => {
+  const key = /^#key=([0-9a-f]{64})$/.exec(location.hash)?.[1];
+  if (!key) return false;
+  history.replaceState(null, '', location.pathname + location.search);
+  const keys = replyKeys();
+  if (!keys.length || keys[0] === key || !confirmed()) return false;
+  localStorage.setItem(OLDER, keys.filter((k) => k !== key).join(' '));
+  localStorage.setItem(STORE, key);
+  return true;
 };
 
 /** Must match the database's rule: the first 24 hex characters of SHA-256. */
