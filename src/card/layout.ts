@@ -43,8 +43,10 @@ export const cardLayout = (w: number, h: number): CardLayout => {
   const landscape = w / h >= 0.9;
   const tall = h / w > 2.2;
   const s = Math.min(w, h) / 105;
-  const margin = Math.max(3.5, 8 * s);
   const frame = Math.max(2.5, 5 * s);
+  // Clear space between the frame line and anything inside it.
+  const pad = Math.max(2.5, 6 * s);
+  const margin = frame + pad;
   const size = (base: number, min: number) => Math.max(min, base * s);
 
   const headingSize = size(4, 2.4);
@@ -56,7 +58,7 @@ export const cardLayout = (w: number, h: number): CardLayout => {
   // Tall cards put the flower on top instead of beside the words.
   const stem: Box = tall
     ? { x: margin, y: margin + 6 * s, w: w - 2 * margin, h: h * 0.36 }
-    : { x: frame + 1, y: frame + 3 * s, w: w * (landscape ? 0.24 : 0.3), h: h - 2 * frame - 3 * s };
+    : { x: frame + pad / 2, y: frame + 3 * s, w: w * (landscape ? 0.24 : 0.3), h: h - 2 * frame - 3 * s };
   const left = tall ? margin : stem.x + stem.w + Math.max(1, 2 * s);
   const right = w - margin;
 
@@ -79,18 +81,18 @@ export const cardLayout = (w: number, h: number): CardLayout => {
     const qy = (h - q - scanSize * 2) / 2 + 4 * s;
     qr = { x: right - q, y: qy, w: q, h: q };
     scanY = qy + q + scanSize * 1.5;
-    headingY = margin + 12 * s;
+    headingY = margin + 9 * s;
     signY = h - margin - 3 * s;
     column = { x: left, y: headingY - headingSize, w: qr.x - Math.max(1.5, 4 * s) - left, h: signY - headingY + headingSize };
   } else {
     const colW = right - left;
     scanY = h - margin;
     // The code gives way before the writing space does.
-    const free = scanY - scanSize * 1.4 - (margin + 10 * s + nameSize + spacing * 1.5 + sign.hand * 1.9 + Math.max(1.5, 4 * s));
+    const free = scanY - scanSize * 1.4 - (margin + 7 * s + nameSize + spacing * 1.5 + sign.hand * 1.9 + Math.max(1.5, 4 * s));
     const q = Math.min(colW, Math.max(h * 0.32, Math.min(24, h * 0.38)), free);
     const qy = scanY - scanSize * 1.4 - q;
     qr = { x: right - q, y: qy, w: q, h: q };
-    headingY = margin + 10 * s;
+    headingY = margin + 7 * s;
     signY = qy - Math.max(1.5, 4 * s);
     column = { x: left, y: headingY - headingSize, w: colW, h: signY - headingY + headingSize };
   }
@@ -99,7 +101,8 @@ export const cardLayout = (w: number, h: number): CardLayout => {
   // Writing space: ruled lines between the name and the sign-off (which may need two rows).
   const top = nameY + spacing * 0.4;
   const bottom = signY - sign.hand * 1.9;
-  const count = Math.max(0, Math.min(5, Math.floor((bottom - top) / spacing)));
+  // As many as the space holds, so a tall card has no bare patch above the sign-off.
+  const count = Math.max(0, Math.min(12, Math.floor((bottom - top) / (spacing * 0.85))));
   const step = count ? Math.min(spacing * 1.4, (bottom - top) / count) : 0;
   const lines = Array.from({ length: count }, (_, i) => top + step * (i + 1));
 

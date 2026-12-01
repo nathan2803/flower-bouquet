@@ -1135,9 +1135,15 @@ a.btn--quiet {
   font-weight: 600;
 }
 
-@media (max-width: 720px) {
+/* The two columns stack below this width, so the preview must scroll away with the page. */
+@media (max-width: 880px) {
   .maker__preview {
     position: static;
+  }
+}
+
+@media (max-width: 720px) {
+  .maker__preview {
     max-width: 280px;
   }
 

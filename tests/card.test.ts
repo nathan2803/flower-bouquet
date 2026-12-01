@@ -45,6 +45,15 @@ describe.each(sizes)('%s', (_name, w, h) => {
     expect(r).toBeLessThanOrEqual(L.heading.y - L.heading.size);
   });
 
+  it('leaves breathing room inside the frame', () => {
+    const room = Math.max(2.5, (6 * Math.min(w, h)) / 105) - 0.01;
+    const edge = w - L.frame - room;
+    expect(L.column.x + L.column.w).toBeLessThanOrEqual(edge);
+    expect(L.qr.x + L.qr.w).toBeLessThanOrEqual(edge);
+    expect(L.stem.x - L.frame).toBeGreaterThanOrEqual(room / 2 - 0.01);
+    expect(h - L.frame - Math.max(L.scan.y, L.sign.y)).toBeGreaterThanOrEqual(room);
+  });
+
   it('keeps a two-row sign-off below the name', () => {
     expect(L.sign.y - L.sign.hand * 1.9).toBeGreaterThan(L.name.y);
   });
@@ -77,6 +86,15 @@ describe('writing space', () => {
       expect(cardLayout(s.w, s.h).lines.length).toBeGreaterThanOrEqual(2);
       expect(cardLayout(s.h, s.w).lines.length).toBeGreaterThanOrEqual(2);
     }
+  });
+});
+
+describe('tall cards', () => {
+  it('rule lines all the way down to the sign-off', () => {
+    const L = cardLayout(100, 194);
+    const [a, b] = L.lines;
+    const last = L.lines[L.lines.length - 1];
+    expect(L.sign.y - L.sign.hand * 1.9 - last).toBeLessThan(b - a);
   });
 });
 
