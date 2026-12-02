@@ -20,7 +20,8 @@ import { QrCode, qrCardPng } from './maker/QrCode';
 import { bouquetImage } from './maker/snapshot';
 import { SentList } from './maker/SentList';
 import { loadSent, recordSent, type SentHow } from './maker/sent';
-import { MAX_FLOWERS, MAX_MESSAGE, giftLink, readPastedLink } from './share';
+import { MAX_FLOWERS, MAX_MESSAGE, giftLink, readPastedLink, shortGiftLink } from './share';
+import { loadShort, saveShort } from './short';
 import { boxOf, myReplyKey } from './replies/api';
 import { repliesOn } from './replies/config';
 import { Replies, useReplies } from './replies/Replies';
@@ -204,9 +205,26 @@ export const Builder: React.FC = () => {
     }),
     [draft, replyBox],
   );
-  const link = useMemo(() => giftLink(gift), [gift]);
-  const look = useMemo(() => qrLook(gift), [gift]);
   const ready = draft.recipientName.trim() !== '' && draft.senderName.trim() !== '' && draft.flowers.length > 0;
+  const longLink = useMemo(() => giftLink(gift), [gift]);
+  // Once the design has rested for a moment, save it and use the short link
+  // (a sparser QR code). Until then, or if saving fails, the long link works.
+  const [short, setShort] = useState<{ of: string; link: string } | null>(null);
+  useEffect(() => {
+    if (!ready) return;
+    let stale = false;
+    const t = setTimeout(async () => {
+      const id = await saveShort(gift);
+      if (id && !stale) setShort({ of: longLink, link: shortGiftLink(id) });
+    }, 600);
+    return () => {
+      stale = true;
+      clearTimeout(t);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [longLink, ready]);
+  const link = short?.of === longLink ? short.link : longLink;
+  const look = useMemo(() => qrLook(gift), [gift]);
   /** Note a gift in "Gifts you've sent" once its link leaves the maker. */
   const track = (how: SentHow) => ready && setSent(recordSent(gift, how));
 
@@ -237,9 +255,14 @@ export const Builder: React.FC = () => {
     replaceDraft(fresh, 'Started a new bouquet.');
   };
 
-  const openFix = (e: React.FormEvent) => {
+  const openFix = async (e: React.FormEvent) => {
     e.preventDefault();
-    const read = readPastedLink(fixLink);
+    let read = readPastedLink(fixLink);
+    if (read.kind === 'short') {
+      const found = await loadShort(read.id);
+      if (found === 'offline') return setFixError('Couldn’t reach the gift. Check your connection and try again.');
+      read = found ? { kind: 'gift', gift: found } : { kind: 'broken' };
+    }
     if (read.kind !== 'gift') {
       setFixError(
         read.kind === 'retired'

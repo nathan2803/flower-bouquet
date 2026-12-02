@@ -10,6 +10,10 @@ const COPY = {
     title: 'This link doesn’t open',
     body: 'Part of it may have been cut off when it was copied. Ask the person who sent it to send it again.',
   },
+  offline: {
+    title: 'This gift couldn’t load',
+    body: 'Check your connection and reload the page. If it keeps happening, ask the person who sent it to send it again.',
+  },
 };
 
 /** Shown instead of a gift whose link was retired, or that can't be read. */

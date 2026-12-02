@@ -1,7 +1,7 @@
 /**
  * A whole bouquet fits in its own link, so a gift needs no server or database.
  *
- * Links use `?b=`: the design packed into a few hundred bytes (see
+ * Links use `?b=` (or the shorter `?s=`, see short.ts): the design packed into a few hundred bytes (see
  * `packGift`), then base64url. Links come from anyone, so everything read
  * back is checked and clamped.
  *
@@ -237,11 +237,15 @@ export const unpackGift = (code: string): BouquetProps | null => {
 export type LinkRead =
   | { kind: 'maker' }
   | { kind: 'gift'; gift: BouquetProps }
+  | { kind: 'short'; id: string }
   | { kind: 'retired' }
   | { kind: 'broken' };
 
 /** Query parameters of the old link forms, all retired. */
 const OLD_FORMS = ['g', 'to', 'from', 'msg', 'preset', 'heading'];
+
+/** Short links (`?s=`) name a saved gift; see short.ts. */
+export const SHORT_ID = /^[A-Za-z0-9_-]{11}$/;
 
 export const readLink = (search: string): LinkRead => {
   const q = new URLSearchParams(search);
@@ -257,6 +261,8 @@ export const readLink = (search: string): LinkRead => {
     const gift = unpackGift(packed);
     return gift ? { kind: 'gift', gift } : { kind: 'broken' };
   }
+  const short = q.get('s');
+  if (short !== null) return SHORT_ID.test(short) ? { kind: 'short', id: short } : { kind: 'broken' };
   if (OLD_FORMS.some((k) => q.has(k))) return { kind: 'retired' };
   return { kind: 'maker' };
 };
@@ -273,7 +279,8 @@ export const readPastedLink = (text: string): LinkRead => {
 /** The `?b=` code of a gift, without the site address. */
 export const giftCode = (p: BouquetProps) => bytesToBase64Url(packGift(p));
 
-export const giftLink = (p: BouquetProps) => {
-  const base = `${window.location.origin}${window.location.pathname}`;
-  return `${base}?b=${giftCode(p)}`;
-};
+const siteBase = () => `${window.location.origin}${window.location.pathname}`;
+
+export const giftLink = (p: BouquetProps) => `${siteBase()}?b=${giftCode(p)}`;
+
+export const shortGiftLink = (id: string) => `${siteBase()}?s=${id}`;

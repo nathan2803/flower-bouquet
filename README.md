@@ -117,6 +117,13 @@ publishable key in `src/replies/config.ts` (`VITE_SUPABASE_URL` and `VITE_SUPABA
 them). A free Supabase project pauses after about a week of low activity; while paused, replies
 fail until it is restored in the dashboard.
 
+## Short links
+
+Gift links carry the whole design (`?b=…`, about 250 characters), which makes a card's QR code dense.
+With `supabase/migrations/20261202090000_short_links.sql` applied, the maker also saves the design
+under an 11-character id and uses `?s=…` for the link and QR code. Long links keep working forever
+(printed cards included), and the maker falls back to them if saving fails or the table is missing.
+
 ## Tests
 
 ```bash
