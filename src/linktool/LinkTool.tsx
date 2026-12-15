@@ -27,31 +27,34 @@ export const LinkTool: React.FC = () => {
   const [label, setLabel] = useState('Scan me');
   const [status, setStatus] = useState('');
   const [busy, setBusy] = useState(false);
-  const [short, setShort] = useState<{ of: string; link: string } | null>(null);
+  /** The address that was last turned into a link, and the link (short unless saving failed). */
+  const [made, setMade] = useState<{ of: string; link: string; short: boolean } | null>(null);
   const qrRef = useRef<SVGSVGElement>(null);
 
   const gift = useMemo(() => ({ ...starterCard().gift, recipientName: label.trim() || 'Scan me' }), [label]);
   const look = useMemo(() => qrLook(gift), [gift]);
   const url = cleanUrl(raw);
   const typed = raw.trim() !== '';
-  const shortOfThis = url && short?.of === url ? short.link : null;
-  const link = shortOfThis ?? url;
+  const ready = url !== null && made?.of === url;
+  const link = ready ? made.link : null;
 
   useEffect(() => {
     document.title = 'Link and QR code';
   }, []);
 
-  const shorten = async () => {
-    if (!url) return;
+  // The address is always shortened first; the QR code is drawn from the short link.
+  const make = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!url || busy) return;
     setBusy(true);
     setStatus('');
     const id = await saveShortCode(packUrl(url));
     setBusy(false);
     if (id) {
-      setShort({ of: url, link: shortLink(id) });
-      setStatus('Short link ready. The QR code now uses it.');
+      setMade({ of: url, link: shortLink(id), short: true });
     } else {
-      setStatus('Couldn’t make a short link just now. The QR code still works with the full address.');
+      setMade({ of: url, link: url, short: false });
+      setStatus('Couldn’t make a short link just now, so the QR code uses the full address. Try again in a moment for a sparser code.');
     }
   };
 
@@ -65,12 +68,36 @@ export const LinkTool: React.FC = () => {
     }
   };
 
+  const qrFile = async () =>
+    new File([await qrCardPng(qrRef.current!, gift, FONTS, { title: label.trim() || 'Scan me', scan: new URL(url!).hostname })], 'qr-code.png', {
+      type: 'image/png',
+    });
+
   const png = async () => {
     try {
-      save(await qrCardPng(qrRef.current!, gift, FONTS, { title: label.trim() || 'Scan me', scan: new URL(url!).hostname }), 'qr-code.png');
+      const file = await qrFile();
+      save(file, file.name);
       setStatus('QR code saved as a picture.');
     } catch {
       setStatus('Couldn’t save the picture. Try again, or take a screenshot of the code.');
+    }
+  };
+
+  const shareLink = async () => {
+    try {
+      await navigator.share({ title: label.trim() || 'A link for you', url: link! });
+    } catch {
+      /* closed the share sheet */
+    }
+  };
+
+  const shareQr = async () => {
+    try {
+      const file = await qrFile();
+      if (!navigator.canShare?.({ files: [file] })) return png();
+      await navigator.share({ files: [file], title: label.trim() || 'QR code' });
+    } catch {
+      /* closed the share sheet */
     }
   };
 
@@ -96,7 +123,7 @@ export const LinkTool: React.FC = () => {
           </div>
         </header>
 
-        <section className="panel-section" aria-labelledby="sec-addr">
+        <form className="panel-section" aria-labelledby="sec-addr" onSubmit={make}>
           <h2 id="sec-addr" style={{ fontFamily: FONTS.serif }}>The address</h2>
           <label className="field field--wide">
             <span>Web address</span>
@@ -122,53 +149,60 @@ export const LinkTool: React.FC = () => {
             <span>Words above the code (when you download it)</span>
             <input value={label} maxLength={LABEL_MAX} onChange={(e) => setLabel(e.target.value)} />
           </label>
-        </section>
+          <div className="send__row">
+            <button type="submit" className="btn btn--primary" disabled={!url || busy}>
+              {busy ? 'Making it…' : 'Make short link and QR code'}
+            </button>
+          </div>
+          {!repliesOn && <p className="hint">Short links need this site’s link service, which isn’t switched on here. The QR code will use the full address.</p>}
+        </form>
 
-        {url && (
+        {ready && link && (
           <section className="panel-section" aria-labelledby="sec-out">
-            <h2 id="sec-out" style={{ fontFamily: FONTS.serif }}>Your link</h2>
+            <h2 id="sec-out" style={{ fontFamily: FONTS.serif }}>{made.short ? 'Your short link' : 'Your link'}</h2>
             <label className="field field--wide">
-              <span>{shortOfThis ? 'Short link' : 'Link'}</span>
-              <input readOnly value={link ?? ''} onFocus={(e) => e.currentTarget.select()} />
+              <span>{made.short ? 'Short link' : 'Link'}</span>
+              <input readOnly value={link} onFocus={(e) => e.currentTarget.select()} />
             </label>
             <div className="send__row">
-              {repliesOn && !shortOfThis && (
-                <button type="button" className="btn btn--primary" onClick={shorten} disabled={busy}>
-                  {busy ? 'Making it…' : 'Make a short link'}
-                </button>
-              )}
-              <button type="button" className={`btn ${shortOfThis || !repliesOn ? 'btn--primary' : 'btn--ghost'}`} onClick={copy}>
+              <button type="button" className="btn btn--primary" onClick={copy}>
                 Copy link
               </button>
-              <a className="btn btn--quiet" href={link ?? undefined} target="_blank" rel="noreferrer noopener">
+              {'share' in navigator && (
+                <button type="button" className="btn btn--ghost" onClick={shareLink}>
+                  Share link…
+                </button>
+              )}
+              <a className="btn btn--quiet" href={link} target="_blank" rel="noreferrer noopener">
                 Try it
               </a>
             </div>
             <p className="send__status" role="status">
               {status}
             </p>
-            {!repliesOn && <p className="hint">Short links need this site’s link service, which isn’t switched on here. The QR code uses the full address.</p>}
-            {repliesOn && !shortOfThis && link && link.length > 120 && (
-              <p className="hint">This address is long, so the QR code will be dense. A short link makes it much easier to scan.</p>
-            )}
 
             <div className="qr">
               <figure className="qr__card" style={{ background: look.bg, color: look.deep }}>
-                <QrCode ref={qrRef} link={link!} gift={gift} className="qr__code" title={`QR code for ${link}`} />
+                <QrCode ref={qrRef} link={link} gift={gift} className="qr__code" title={`QR code for ${link}`} />
                 <figcaption>
                   <span className="qr__to" style={{ fontFamily: FONTS.hand }}>
                     {label.trim() || 'Scan me'}
                   </span>
-                  <span className="qr__scan">{new URL(url).hostname}</span>
+                  <span className="qr__scan">{new URL(url!).hostname}</span>
                 </figcaption>
               </figure>
               <div className="qr__side">
                 <h3 style={{ fontFamily: FONTS.serif }}>QR code</h3>
-                <p className="hint">Point a phone camera at it to open the link. Print it, or send the picture.</p>
+                <p className="hint">Point a phone camera at it to open the link. Send the picture, or print it.</p>
                 <div className="send__row">
-                  <button type="button" className="btn btn--ghost" onClick={png}>
-                    Download picture
+                  <button type="button" className="btn btn--primary" onClick={shareQr}>
+                    {'canShare' in navigator ? 'Send QR code…' : 'Download picture'}
                   </button>
+                  {'canShare' in navigator && (
+                    <button type="button" className="btn btn--ghost" onClick={png}>
+                      Download picture
+                    </button>
+                  )}
                   <button type="button" className="btn btn--quiet" onClick={svg}>
                     Download SVG
                   </button>

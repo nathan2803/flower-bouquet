@@ -55,12 +55,16 @@ export const BirthdayMaker: React.FC = () => {
   // Once the card has rested for a moment, save it and use the short link
   // (a sparser QR code). Until then, or if saving fails, the long link works.
   const [short, setShort] = useState<{ of: string; link: string } | null>(null);
+  /** The card that couldn't be saved: its QR code falls back to the long link. */
+  const [unsaved, setUnsaved] = useState<string | null>(null);
   useEffect(() => {
     if (!ready) return;
     let stale = false;
     const t = setTimeout(async () => {
       const id = await saveShortCode(code);
-      if (id && !stale) setShort({ of: code, link: shortGiftLink(id) });
+      if (stale) return;
+      if (id) setShort({ of: code, link: shortGiftLink(id) });
+      else setUnsaved(code);
     }, 600);
     return () => {
       stale = true;
@@ -68,6 +72,8 @@ export const BirthdayMaker: React.FC = () => {
     };
   }, [code, ready]);
   const link = short?.of === code ? short.link : longLink;
+  /** The QR code waits for the short link (a sparse, easy-to-scan code); if saving fails the long link is used. */
+  const qrReady = ready && (short?.of === code || unsaved === code);
   const look = useMemo(() => qrLook(gift), [gift]);
 
   useEffect(() => {
@@ -328,7 +334,8 @@ export const BirthdayMaker: React.FC = () => {
             site’s <code>photos</code> folder.
           </p>
 
-          {ready && (
+          {ready && !qrReady && <p className="hint" role="status">Making your short link and QR code…</p>}
+          {qrReady && (
             <div className="qr">
               <figure className="qr__card" style={{ background: look.bg, color: look.deep }}>
                 <QrCode ref={qrRef} link={link} gift={gift} className="qr__code" title={`QR code that opens the birthday card for ${gift.recipientName}`} />
@@ -354,7 +361,7 @@ export const BirthdayMaker: React.FC = () => {
             </div>
           )}
 
-          {ready && <CardMaker gift={gift} link={link} onPrint={() => undefined} scan="Scan me to open your birthday card" />}
+          {qrReady && <CardMaker gift={gift} link={link} onPrint={() => undefined} scan="Scan me to open your birthday card" />}
         </section>
 
         {repliesOn && <Replies {...replies} />}
