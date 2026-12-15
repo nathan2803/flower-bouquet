@@ -21,13 +21,13 @@ export const LIVE_FRAMES = INTRO_FRAMES + AMBIENT_PERIOD * 10;
 /** Set VITE_AUDIO_SRC in a .env file to play your own track instead of the music box. */
 const AUDIO_SRC: string | undefined = import.meta.env.VITE_AUDIO_SRC;
 
-const Icon: React.FC<{ children: React.ReactNode }> = ({ children }) => (
+export const Icon: React.FC<{ children: React.ReactNode }> = ({ children }) => (
   <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
     {children}
   </svg>
 );
 
-const SoundIcon: React.FC<{ on: boolean }> = ({ on }) => (
+export const SoundIcon: React.FC<{ on: boolean }> = ({ on }) => (
   <Icon>
     <path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5H4Z" />
     {on ? (
@@ -41,7 +41,7 @@ const SoundIcon: React.FC<{ on: boolean }> = ({ on }) => (
   </Icon>
 );
 
-const WindIcon = () => (
+export const WindIcon = () => (
   <Icon>
     <path d="M3 8.5h10.5a2.5 2.5 0 1 0-2.5-2.5" />
     <path d="M3 12.5h15a2.5 2.5 0 1 1-2.5 2.5" />
@@ -49,14 +49,14 @@ const WindIcon = () => (
   </Icon>
 );
 
-const ReplayIcon = () => (
+export const ReplayIcon = () => (
   <Icon>
     <path d="M4 12a8 8 0 1 0 2.4-5.7" />
     <path d="M4 4v4.5h4.5" />
   </Icon>
 );
 
-const usePrefersReducedMotion = () => {
+export const usePrefersReducedMotion = () => {
   const query = '(prefers-reduced-motion: reduce)';
   const [reduced, setReduced] = useState(() => window.matchMedia(query).matches);
   useEffect(() => {

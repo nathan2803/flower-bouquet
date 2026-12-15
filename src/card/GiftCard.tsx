@@ -135,10 +135,12 @@ export type GiftCardProps = {
   colors: CardColors;
   /** The words before the sender's name; blank leaves the name on its own. */
   signoff: string;
+  /** The line beside the QR code. */
+  scan?: string;
 };
 
 export const GiftCard = forwardRef<SVGSVGElement, GiftCardProps>(
-  ({ gift, link, width, height, flower, colors, signoff }, ref) => {
+  ({ gift, link, width, height, flower, colors, signoff, scan }, ref) => {
     useFontsReady();
     const L = cardLayout(width, height);
     const { ink, name: nameColor, line } = cardInks(colors);
@@ -183,7 +185,7 @@ export const GiftCard = forwardRef<SVGSVGElement, GiftCardProps>(
 
     const r = L.corner;
     const cluster = { r, type: flower, colors, second: pal.butter };
-    const scanText = 'Scan me to open your bouquet';
+    const scanText = scan ?? 'Scan me to open your bouquet';
 
     return (
       <svg

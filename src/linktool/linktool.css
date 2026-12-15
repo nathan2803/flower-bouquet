@@ -1,0 +1,62 @@
+.linktool .maker__panel {
+  max-width: 640px;
+  margin: 0 auto;
+}
+
+.linktool__bad {
+  color: #8a3b3b;
+}
+
+.hop {
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: #e3e8d6;
+  font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+  color: #22302a;
+}
+
+.hop__card {
+  width: min(100%, 460px);
+  display: grid;
+  gap: 12px;
+  padding: 32px 28px;
+  border-radius: 6px;
+  background: #fffbf3;
+  box-shadow: 0 1px 2px rgb(34 48 42 / 0.12), 0 26px 40px -24px rgb(47 82 57 / 0.5);
+}
+
+.hop__card h1 {
+  margin: 0;
+  font-size: 26px;
+  font-weight: 500;
+  line-height: 1.2;
+  color: #2f5239;
+}
+
+.hop__host {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.hop__url {
+  margin: 0;
+  font-size: 14px;
+  color: #4b5f52;
+  overflow-wrap: anywhere;
+}
+
+.hop__note {
+  margin: 4px 0 8px;
+  font-size: 15px;
+  color: #4b5f52;
+}
+
+.hop__card .btn {
+  justify-self: start;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}

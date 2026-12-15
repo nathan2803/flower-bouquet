@@ -152,13 +152,13 @@ export const packGift = (p: BouquetProps): Uint8Array => {
   return Uint8Array.from(out);
 };
 
-const bytesToBase64Url = (bytes: Uint8Array) => {
+export const bytesToBase64Url = (bytes: Uint8Array) => {
   let bin = '';
   bytes.forEach((b) => (bin += String.fromCharCode(b)));
   return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 };
 
-const base64UrlToBytes = (code: string) => {
+export const base64UrlToBytes = (code: string) => {
   const b64 = code.replace(/-/g, '+').replace(/_/g, '/');
   const bin = atob(b64 + '='.repeat((4 - (b64.length % 4)) % 4));
   return Uint8Array.from(bin, (c) => c.charCodeAt(0));
@@ -238,6 +238,7 @@ export type LinkRead =
   | { kind: 'maker' }
   | { kind: 'gift'; gift: BouquetProps }
   | { kind: 'short'; id: string }
+  | { kind: 'card'; code: string }
   | { kind: 'retired' }
   | { kind: 'broken' };
 
@@ -261,6 +262,9 @@ export const readLink = (search: string): LinkRead => {
     const gift = unpackGift(packed);
     return gift ? { kind: 'gift', gift } : { kind: 'broken' };
   }
+  // Birthday cards (`?c=`) are read by birthday/card.ts.
+  const card = q.get('c');
+  if (card) return { kind: 'card', code: card };
   const short = q.get('s');
   if (short !== null) return SHORT_ID.test(short) ? { kind: 'short', id: short } : { kind: 'broken' };
   if (OLD_FORMS.some((k) => q.has(k))) return { kind: 'retired' };
@@ -279,7 +283,7 @@ export const readPastedLink = (text: string): LinkRead => {
 /** The `?b=` code of a gift, without the site address. */
 export const giftCode = (p: BouquetProps) => bytesToBase64Url(packGift(p));
 
-const siteBase = () => `${window.location.origin}${window.location.pathname}`;
+export const siteBase = () => `${window.location.origin}${window.location.pathname}`;
 
 export const giftLink = (p: BouquetProps) => `${siteBase()}?b=${giftCode(p)}`;
 

@@ -107,7 +107,8 @@ export const qrLook = (gift: BouquetProps): QrLook => {
     bg,
     top: readable(fromHsl(h, sat, toHsl(base)[2]), bg, 4),
     // Shift the hue a little (pink → plum, lilac → indigo, yellow → wine) for a richer fade.
-    deep: readable(fromHsl((h + 310) % 360, Math.min(0.7, sat + 0.1), 0.3), bg, 7),
+    // Greens stay green (towards forest): turned the other way they went brown.
+    deep: readable(fromHsl((h >= 60 && h <= 170 ? h + 20 : h + 310) % 360, Math.min(0.7, sat + 0.1), 0.3), bg, 7),
     hero,
   };
 };

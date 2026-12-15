@@ -68,9 +68,9 @@ const Millimetres: React.FC<{ label: string; value: number; max: number; onChang
   );
 };
 
-type Props = { gift: BouquetProps; link: string; onPrint: () => void };
+type Props = { gift: BouquetProps; link: string; onPrint: () => void; scan?: string };
 
-export const CardMaker: React.FC<Props> = ({ gift, link, onPrint }) => {
+export const CardMaker: React.FC<Props> = ({ gift, link, onPrint, scan }) => {
   const own = useMemo(() => bouquetCard(gift), [gift]);
   // Anything left unset follows the bouquet.
   const [flower, setFlower] = useState<HeadType>();
@@ -178,6 +178,7 @@ export const CardMaker: React.FC<Props> = ({ gift, link, onPrint }) => {
             flower={type}
             colors={colors}
             signoff={signoff ?? gift.signoff ?? ''}
+            scan={scan}
           />
         </figure>
 

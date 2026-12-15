@@ -116,6 +116,7 @@ export const qrCardPng = async (
   svg: SVGSVGElement,
   gift: BouquetProps,
   fonts: { serif: string; hand: string },
+  words: { title?: string; scan?: string } = {},
 ): Promise<Blob> => {
   const look = qrLook(gift);
   const W = 1200;
@@ -143,10 +144,10 @@ export const qrCardPng = async (
     ctx.textAlign = 'center';
     ctx.fillStyle = look.deep;
     ctx.font = `600 104px ${fonts.hand}`;
-    ctx.fillText(`For ${gift.recipientName}`, W / 2, pad + code + 140, W - pad * 2);
+    ctx.fillText(words.title ?? `For ${gift.recipientName}`, W / 2, pad + code + 140, W - pad * 2);
     ctx.globalAlpha = 0.72;
     ctx.font = `400 40px ${fonts.serif}`;
-    ctx.fillText('Scan to open your bouquet', W / 2, pad + code + 210, W - pad * 2);
+    ctx.fillText(words.scan ?? 'Scan to open your bouquet', W / 2, pad + code + 210, W - pad * 2);
 
     return await new Promise<Blob>((resolve, reject) =>
       canvas.toBlob((b) => (b ? resolve(b) : reject(new Error('Could not draw the QR code'))), 'image/png'),

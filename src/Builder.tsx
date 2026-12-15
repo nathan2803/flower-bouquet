@@ -265,7 +265,9 @@ export const Builder: React.FC = () => {
     }
     if (read.kind !== 'gift') {
       setFixError(
-        read.kind === 'retired'
+        read.kind === 'card'
+          ? 'That’s a birthday card, not a bouquet. Birthday cards open from the birthday card maker.'
+          : read.kind === 'retired'
           ? 'That gift was taken down, so it can’t be opened any more.'
           : 'That doesn’t look like a gift link from this site. Paste the whole link you sent.',
       );
@@ -447,6 +449,9 @@ export const Builder: React.FC = () => {
             <button type="button" className="btn btn--quiet" onClick={startOver}>
               Start a new bouquet
             </button>
+            <a className="btn btn--quiet" href="?make=birthday">
+              Make a birthday card
+            </a>
           </div>
           {undo && (
             <p className="intro__undo" role="status">
