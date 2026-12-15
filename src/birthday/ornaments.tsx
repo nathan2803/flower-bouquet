@@ -96,3 +96,75 @@ export const DriftingLeaves: React.FC = () => (
     ))}
   </div>
 );
+
+/** A little postage stamp with a leaf sprig and a hand-struck postmark. */
+export const Stamp: React.FC<{ className?: string }> = ({ className }) => {
+  const m = `stamp${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
+  const across = Array.from({ length: 7 }, (_, i) => 4 + i * 6);
+  const down = Array.from({ length: 9 }, (_, i) => 4 + i * 6);
+  return (
+    <svg className={className} viewBox="0 0 44 54" aria-hidden="true">
+      <defs>
+        <mask id={m}>
+          <rect width="44" height="54" fill="#fff" />
+          {across.map((x) => (
+            <React.Fragment key={x}>
+              <circle cx={x} cy="0" r="2" />
+              <circle cx={x} cy="54" r="2" />
+            </React.Fragment>
+          ))}
+          {down.map((y) => (
+            <React.Fragment key={y}>
+              <circle cx="0" cy={y} r="2" />
+              <circle cx="44" cy={y} r="2" />
+            </React.Fragment>
+          ))}
+        </mask>
+      </defs>
+      <g mask={`url(#${m})`}>
+        <rect width="44" height="54" fill="var(--bd-cream)" />
+        <rect x="5" y="5" width="34" height="44" fill="var(--bd-blush-lt)" />
+      </g>
+      <g transform="translate(22 42)">
+        <path d="M0 0V-26" stroke="var(--bd-deep)" strokeWidth="1.2" strokeLinecap="round" fill="none" />
+        {[
+          [-20, 8],
+          [-34, 9],
+          [-50, 8],
+          [20, 8],
+          [34, 9],
+          [50, 8],
+        ].map(([r, l], i) => (
+          <path key={i} d={leaf(l + 6, 3.2)} transform={`translate(0 ${-4 - i * 3.2}) rotate(${r > 0 ? r + 30 : r - 30})`} fill="var(--bd-leaf)" fillOpacity="0.85" />
+        ))}
+      </g>
+      {/* the postmark, struck a little off */}
+      <g fill="none" stroke="var(--bd-deep)" strokeOpacity="0.55" strokeWidth="1.1" strokeLinecap="round">
+        <circle cx="30" cy="40" r="8.5" />
+        <path d="M-6 31c4-3 8 3 12 0s8 3 12 0 8 3 12 0 8 3 12 0M-6 37c4-3 8 3 12 0s8 3 12 0 8 3 12 0" />
+      </g>
+    </svg>
+  );
+};
+
+/** A few things drawn by hand in the margin: a lopsided heart, sparkles and a tiny flower. Strokes wobble on purpose. */
+export const Doodles: React.FC<{ className?: string }> = ({ className }) => (
+  <svg className={className} viewBox="0 0 200 64" fill="none" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    {/* heart */}
+    <path d="M52 52C30 38 24 24 31 14c6-8 17-5 21 4 5-10 17-11 23-3 7 10 0 25-23 37Z" stroke="var(--bd-blush-dk)" strokeWidth="2.2" fill="var(--bd-blush-lt)" fillOpacity="0.7" />
+    <path d="M38 20c2-3 5-4 8-3" stroke="rgb(255 255 255 / 0.9)" strokeWidth="2" />
+    {/* sparkles */}
+    <path d="M100 14v14M93 21h14" stroke="var(--bd-leaf)" strokeWidth="2" />
+    <path d="M118 38v9M113.5 42.5h9" stroke="var(--bd-blush-dk)" strokeWidth="1.8" />
+    <path d="M90 46v6M87 49h6" stroke="var(--bd-sage)" strokeWidth="1.6" />
+    {/* a small flower */}
+    <g transform="translate(160 30) rotate(-12)">
+      {[0, 72, 144, 216, 288].map((a) => (
+        <ellipse key={a} cx="0" cy="-8.5" rx="4.6" ry="7" transform={`rotate(${a})`} fill="var(--bd-blush-lt)" stroke="var(--bd-blush-dk)" strokeWidth="1.6" />
+      ))}
+      <circle r="3.4" fill="#e8d98a" stroke="var(--bd-leaf)" strokeWidth="1.2" />
+      <path d="M0 10C-1 22 2 30 8 36" stroke="var(--bd-leaf)" strokeWidth="1.8" />
+      <path d="M3 24c7-5 12-4 15-1-5 5-10 5-15 1Z" fill="var(--bd-leaf)" fillOpacity="0.6" stroke="var(--bd-leaf)" strokeWidth="1.2" />
+    </g>
+  </svg>
+);

@@ -12,16 +12,18 @@ import { repliesOn } from '../replies/config';
 import { ReplySheet } from '../replies/ReplySheet';
 import { photosTitleOf, salutationOf, type BirthdayCard } from './card';
 import { Gallery } from './Gallery';
-import { Bow, DriftingLeaves, LeafCluster, RibbonBand, leaf } from './ornaments';
+import { Bow, DriftingLeaves, Doodles, LeafCluster, RibbonBand, Stamp, leaf } from './ornaments';
 import { usePhotos } from './photos';
 import './birthday.css';
 
 /** Set VITE_AUDIO_SRC in a .env file to play your own track instead of the music box. */
 const AUDIO_SRC: string | undefined = import.meta.env.VITE_AUDIO_SRC;
 
-type Phase = 'closed' | 'opening' | 'open';
-/** Seal fades, flap lifts, the letter rises: then the cover steps aside. */
-const OPENING_MS = 1700;
+type Phase = 'closed' | 'opening' | 'leaving' | 'open';
+/** Seal fades, flap lifts and the letter rises; then it waits to be tapped. */
+const OPENING_MS = 1500;
+/** The envelope slipping away once tapped. */
+const LEAVING_MS = 780;
 /** About when the note card has landed; the "Read your letter" button appears. */
 const CUE_FRAME = 330;
 /**
@@ -29,7 +31,7 @@ const CUE_FRAME = 330;
  * sliding out) behind the envelope. When the envelope drops away the player
  * carries on from the very same frame, so the bouquet never blinks.
  */
-const START_FRAME = 250;
+const START_FRAME = 200;
 
 const STEM_X = [22, 38, 54, 70, 86, 102, 118];
 const stemY = (x: number) => 24 - 8 * Math.sin((Math.PI * (x - 6)) / 128);
@@ -109,13 +111,15 @@ export const BirthdayView: React.FC<Props> = ({ card, preview = false }) => {
   const { gift } = card;
   const name = gift.recipientName;
   const reduced = usePrefersReducedMotion();
-  const photos = usePhotos();
+  const photos = usePhotos(card.photos);
   const scroller = useRef<HTMLDivElement>(null);
   const letterRef = useRef<HTMLElement>(null);
   const playerRef = useRef<PlayerRef>(null);
   const musicBox = useRef<MusicBox | null>(null);
   const track = useRef<HTMLAudioElement | null>(null);
   const [phase, setPhase] = useState<Phase>('closed');
+  /** The letter is out; it can be tapped away. */
+  const [letterOut, setLetterOut] = useState(false);
   /** The bouquet has grown enough that the letter can be offered. */
   const [cue, setCue] = useState(false);
   const [soundOn, setSoundOn] = useState(!preview);
@@ -204,6 +208,13 @@ export const BirthdayView: React.FC<Props> = ({ card, preview = false }) => {
     // Sound has to start inside the tap, or the browser won't allow it.
     startSound();
     setPhase('opening');
+    window.setTimeout(() => setLetterOut(true), reduced ? 120 : OPENING_MS);
+  };
+
+  /** The second tap: the letter and envelope slip away and the bouquet carries on from the same frame. */
+  const proceed = () => {
+    if (phase !== 'opening' || !letterOut) return;
+    setPhase('leaving');
     window.setTimeout(
       () => {
         setPhase('open');
@@ -211,7 +222,7 @@ export const BirthdayView: React.FC<Props> = ({ card, preview = false }) => {
         playerRef.current?.seekTo(START_FRAME);
         playerRef.current?.play();
       },
-      reduced ? 120 : OPENING_MS,
+      reduced ? 120 : LEAVING_MS,
     );
   };
 
@@ -251,6 +262,12 @@ export const BirthdayView: React.FC<Props> = ({ card, preview = false }) => {
 
   return (
     <div className={`bday bday--${phase}`}>
+      <svg width="0" height="0" style={{ position: 'absolute' }} aria-hidden="true" focusable="false">
+        <filter id="bd-rough" x="-3%" y="-3%" width="106%" height="106%">
+          <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="3" seed="7" result="n" />
+          <feDisplacementMap in="SourceGraphic" in2="n" scale="5" xChannelSelector="R" yChannelSelector="G" />
+        </filter>
+      </svg>
       <div className="bday__scroll" ref={scroller} tabIndex={opened ? 0 : -1} aria-label="Your birthday card">
         <section className="slide slide--bouquet" aria-label="The bouquet">
           <Player
@@ -296,6 +313,12 @@ export const BirthdayView: React.FC<Props> = ({ card, preview = false }) => {
         <section className="slide slide--letter" ref={letterRef} aria-label="Your letter">
           <DriftingLeaves />
           <article className="sheet" data-reveal>
+            {/* the paper: a small stack of sheets with slightly rough edges */}
+            <div className="sheet__paper" aria-hidden="true">
+              <span className="sheet__leaf sheet__leaf--c" />
+              <span className="sheet__leaf sheet__leaf--b" />
+              <span className="sheet__leaf sheet__leaf--a" />
+            </div>
             <LeafCluster className="sheet__leaves sheet__leaves--r" />
             <LeafCluster className="sheet__leaves sheet__leaves--l" />
             <RibbonBand className="sheet__ribbon" />
@@ -308,6 +331,7 @@ export const BirthdayView: React.FC<Props> = ({ card, preview = false }) => {
                 </p>
               ))}
             </div>
+            <Doodles className="sheet__doodles" />
           </article>
         </section>
 
@@ -367,7 +391,12 @@ export const BirthdayView: React.FC<Props> = ({ card, preview = false }) => {
           />
         </div>
         <div className="bday-cover__front">
-          <div className="env" role="img" aria-label={`An envelope sealed with green wax, for ${name}`}>
+          <div
+            className={`env ${phase === 'opening' && letterOut ? 'env--tappable' : ''}`}
+            role="img"
+            aria-label={`An envelope sealed with green wax, for ${name}`}
+            onClick={proceed}
+          >
             <div className="env__back" />
             <div className="env__letter">
               <RibbonBand className="env__ribbon" />
@@ -379,14 +408,25 @@ export const BirthdayView: React.FC<Props> = ({ card, preview = false }) => {
               <Sprig className="env__sprig" />
             </div>
             <div className="env__front" />
+            <span className="env__hand" style={{ fontFamily: FONTS.hand }}>
+              for {name}
+            </span>
+            <Stamp className="env__stamp" />
             <div className="env__flap">
               <div className="env__flap-outer" />
               <div className="env__flap-inner" />
             </div>
+            <LeafCluster className="env__tuck env__tuck--r" />
+            <LeafCluster className="env__tuck env__tuck--l" />
             <Seal wax={wax} initial={initial} />
           </div>
-          <button type="button" className="btn btn--primary bday-cover__button" onClick={open} disabled={phase !== 'closed'}>
-            Tap to open
+          <button
+            type="button"
+            className="btn btn--primary bday-cover__button"
+            onClick={phase === 'closed' ? open : proceed}
+            disabled={phase === 'leaving' || phase === 'open' || (phase === 'opening' && !letterOut)}
+          >
+            {phase === 'closed' ? 'Tap to open' : 'Tap to continue'}
           </button>
         </div>
       </div>

@@ -102,7 +102,8 @@
 }
 
 .bday--closed .bday__scroll,
-.bday--opening .bday__scroll {
+.bday--opening .bday__scroll,
+.bday--leaving .bday__scroll {
   overflow-y: hidden;
 }
 
@@ -196,9 +197,10 @@
 }
 
 .bday-cover__front {
-  --ew: min(84cqw, 420px);
+  --ew: min(64cqw, 330px);
   position: absolute;
   inset: auto 0 max(14px, env(safe-area-inset-bottom));
+  padding-bottom: 2px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -209,13 +211,35 @@
   transition: opacity 300ms ease;
 }
 
-.bday-cover--opening .bday-cover__button {
+.bday-cover--leaving .bday-cover__button {
   opacity: 0;
 }
 
-/* Once the flap is up and the letter out, the envelope slips down and away. */
-.bday-cover--opening .env {
-  animation: env-away 760ms cubic-bezier(0.5, 0, 0.75, 0) 950ms forwards;
+.bday-cover--opening .bday-cover__button:disabled {
+  opacity: 0.45;
+}
+
+/* The letter waits, bobbing a little, until it is tapped; then the envelope slips down and away. */
+.env--tappable {
+  cursor: pointer;
+}
+
+.bday-cover--opening .env__letter {
+  animation: letter-bob 3.2s ease-in-out 1.6s infinite;
+}
+
+@keyframes letter-bob {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  50% {
+    translate: 0 -5px;
+  }
+}
+
+.bday-cover--leaving .env {
+  animation: env-away 760ms cubic-bezier(0.5, 0, 0.75, 0) forwards;
 }
 
 @keyframes env-away {
@@ -230,6 +254,7 @@
   width: var(--ew);
   height: calc(var(--ew) * 0.68);
   perspective: 1100px;
+  rotate: -2.4deg;
   filter: drop-shadow(0 2px 3px rgb(34 48 42 / 0.2)) drop-shadow(0 22px 22px rgb(47 82 57 / 0.2));
   animation: env-float 6.5s ease-in-out infinite;
 }
@@ -348,6 +373,58 @@
   clip-path: polygon(100% 0, 50% 56%, 100% 100%);
 }
 
+.env__hand {
+  position: absolute;
+  left: 8%;
+  bottom: 7%;
+  z-index: 3;
+  font-weight: 600;
+  font-size: calc(var(--ew) * 0.09);
+  line-height: 1;
+  color: var(--bd-deep);
+  opacity: 0.82;
+  transform: rotate(-5deg);
+  transform-origin: left bottom;
+  max-width: 46%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.env__stamp {
+  position: absolute;
+  right: 6%;
+  top: 7%;
+  z-index: 3;
+  width: calc(var(--ew) * 0.115);
+  height: auto;
+  rotate: 7deg;
+  filter: drop-shadow(0 1px 1px rgb(34 48 42 / 0.25));
+}
+
+/* sprigs tucked in at different corners, one larger than the other */
+.env__tuck {
+  position: absolute;
+  z-index: 5;
+  height: auto;
+  pointer-events: none;
+}
+
+.env__tuck--r {
+  right: -7%;
+  bottom: -9%;
+  width: 34%;
+  rotate: 8deg;
+}
+
+.env__tuck--l {
+  left: -5%;
+  top: -4%;
+  width: 21%;
+  scale: -1 1;
+  rotate: 24deg;
+}
+
 .env__flap {
   position: absolute;
   inset: 0 0 auto;
@@ -377,31 +454,34 @@
 
 .env__seal {
   position: absolute;
-  left: 50%;
+  left: 52.5%;
   top: 60%;
   z-index: 6;
   width: calc(var(--ew) * 0.28);
   height: auto;
-  transform: translate(-50%, -50%);
+  transform: translate(-50%, -50%) rotate(-7deg);
   filter: drop-shadow(0 5px 5px rgb(20 40 25 / 0.35));
   transition: transform 420ms var(--ease), opacity 360ms ease;
 }
 
 .bday-cover--opening .env__seal,
+.bday-cover--leaving .env__seal,
 .bday-cover--open .env__seal {
   opacity: 0;
-  transform: translate(-50%, -50%) scale(1.3) rotate(-10deg);
+  transform: translate(-50%, -50%) scale(1.3) rotate(-18deg);
 }
 
 .bday-cover--opening .env__flap,
+.bday-cover--leaving .env__flap,
 .bday-cover--open .env__flap {
   z-index: 1;
   transform: rotateX(180deg);
 }
 
 .bday-cover--opening .env__letter,
+.bday-cover--leaving .env__letter,
 .bday-cover--open .env__letter {
-  transform: translateY(-58%) rotate(-1.6deg);
+  transform: translateY(-34%) rotate(-1.6deg);
 }
 
 /* ---------- leaves drifting behind a section ---------- */
@@ -454,51 +534,67 @@
 .sheet {
   position: relative;
   width: 100%;
-  max-width: 540px;
+  max-width: 560px;
+  min-height: 132cqw;
   margin: 0 auto;
-  padding: clamp(98px, 29cqw, 132px) 8cqw 14cqw;
-  border-radius: 3px;
-  background-color: var(--bd-cream);
-  /* the folds of a letter sent in thirds */
-  background-image: linear-gradient(
-    to bottom,
-    transparent calc(33.33% - 1px),
-    rgb(47 82 57 / 0.07) 33.33%,
-    transparent calc(33.33% + 1px),
-    transparent calc(66.66% - 1px),
-    rgb(47 82 57 / 0.07) 66.66%,
-    transparent calc(66.66% + 1px)
-  );
-  box-shadow: 0 1px 2px rgb(34 48 42 / 0.12), 0 26px 40px -24px rgb(47 82 57 / 0.5);
+  padding: clamp(112px, 33cqw, 150px) 9cqw 16cqw;
+  rotate: -0.6deg;
 }
 
-/* a fine keepsake line, set in from the edge */
-.sheet::before {
-  content: '';
+/* the paper itself: three sheets, each a little off the one above, edges slightly rough */
+.sheet__paper {
   position: absolute;
-  inset: 9px;
-  border: 1px solid rgb(82 124 70 / 0.26);
+  inset: 0;
+  filter: url(#bd-rough) drop-shadow(0 1px 1px rgb(34 48 42 / 0.16)) drop-shadow(0 26px 30px rgb(47 82 57 / 0.3));
+}
+
+.sheet__leaf {
+  position: absolute;
+  inset: 0;
   border-radius: 2px;
-  pointer-events: none;
+}
+
+.sheet__leaf--c {
+  background: #e9e2cf;
+  transform: translate(6px, 7px) rotate(2.1deg);
+}
+
+.sheet__leaf--b {
+  background: #f1eadb;
+  transform: translate(-3px, 4px) rotate(-1.3deg);
+}
+
+/* the top sheet: warm cream with a fine grain, a faint wash of blush at the foot */
+.sheet__leaf--a {
+  background-color: var(--bd-cream);
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='2' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 0.35 0 0 0 0 0.3 0 0 0 0 0.2 0 0 0 0.09 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23g)'/%3E%3C/svg%3E"),
+    linear-gradient(to bottom, transparent 70%, rgb(217 165 160 / 0.16));
+}
+
+.sheet__to,
+.sheet__body,
+.sheet__doodles {
+  position: relative;
 }
 
 .sheet__ribbon {
   position: absolute;
-  left: -2cqw;
-  right: -2cqw;
-  top: 6cqw;
+  left: -2.5cqw;
+  right: -2.5cqw;
+  top: 7cqw;
   width: auto;
-  height: 24px;
+  height: 26px;
   filter: drop-shadow(0 2px 2px rgb(120 60 66 / 0.24));
 }
 
 .sheet__bow {
   position: absolute;
   left: 50%;
-  top: calc(6cqw + 12px);
-  width: clamp(92px, 28cqw, 128px);
+  top: calc(7cqw + 13px);
+  width: clamp(100px, 31cqw, 140px);
   height: auto;
-  transform: translate(-50%, -49%);
+  transform: translate(-50%, -49%) rotate(-2deg);
   transform-origin: 50% 49%;
   filter: drop-shadow(0 4px 4px rgb(120 60 66 / 0.28));
   transition: transform 900ms var(--ease) 200ms, opacity 500ms ease 200ms;
@@ -506,57 +602,62 @@
 
 .sheet[data-reveal]:not(.is-in) .sheet__bow {
   opacity: 0;
-  transform: translate(-50%, -49%) scale(0.6) rotate(-8deg);
+  transform: translate(-50%, -49%) scale(0.6) rotate(-10deg);
 }
 
 .sheet__leaves {
   position: absolute;
-  bottom: 11px;
-  width: clamp(76px, 24cqw, 112px);
+  bottom: 12px;
+  width: clamp(90px, 28cqw, 130px);
   height: auto;
-  opacity: 0.8;
+  opacity: 0.85;
   pointer-events: none;
 }
 
 .sheet__leaves--r {
-  right: 11px;
+  right: 14px;
 }
 
 .sheet__leaves--l {
-  left: 11px;
+  left: 16px;
+  width: clamp(64px, 20cqw, 92px);
   transform: scaleX(-1);
 }
 
 .sheet__to {
-  position: relative;
-  margin: 0 0 0.5em;
+  margin: 0 0 0.2em;
   font-family: Caveat, 'Segoe Script', cursive;
   font-weight: 600;
-  font-size: clamp(36px, 11cqw, 54px);
-  line-height: 1.1;
+  font-size: clamp(44px, 14cqw, 66px);
+  line-height: 1.05;
   color: var(--bd-deep);
+  transform: rotate(-1.4deg);
+  transform-origin: left bottom;
   text-wrap: balance;
   overflow-wrap: anywhere;
 }
 
-/* a little wave in the blush, under the name */
+/* a double stroke in blush, drawn freehand under the name */
 .sheet__to::after {
   content: '';
   display: block;
-  width: 84px;
-  height: 10px;
-  margin-top: 8px;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 84 10'%3E%3Cpath d='M2 5c7-6 14-6 20 0s13 6 20 0 14-6 20 0 13 6 20 0' fill='none' stroke='%23d9a5a0' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat;
+  width: clamp(120px, 38cqw, 170px);
+  height: 14px;
+  margin-top: 6px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 14'%3E%3Cpath d='M3 8C30 2 60 12 95 6S150 9 177 4' fill='none' stroke='%23d9a5a0' stroke-width='2.8' stroke-linecap='round'/%3E%3Cpath d='M22 12C62 8 100 13 140 10' fill='none' stroke='%23d9a5a0' stroke-opacity='.6' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat;
+  background-size: 100% 100%;
 }
 
+/* ruled lines, one per line of writing; a blank ruled line between paragraphs */
 .sheet__body {
-  position: relative;
+  margin-top: 1.4em;
+  font-size: clamp(17px, 5.1cqw, 21px);
+  line-height: 1.9;
+  background-image: repeating-linear-gradient(to bottom, transparent 0, transparent calc(1.9em - 1px), rgb(82 124 70 / 0.16) calc(1.9em - 1px), rgb(82 124 70 / 0.16) 1.9em);
 }
 
 .sheet__body p {
-  margin: 0 0 1.05em;
-  font-size: clamp(16.5px, 4.9cqw, 20px);
-  line-height: 1.72;
+  margin: 0 0 1.9em;
   white-space: pre-line;
   text-wrap: pretty;
   overflow-wrap: anywhere;
@@ -564,6 +665,25 @@
 
 .sheet__body p:last-child {
   margin-bottom: 0;
+}
+
+/* the first letter, written larger */
+.sheet__body p:first-child::first-letter {
+  float: left;
+  margin: 0.06em 0.1em 0 0;
+  font-style: italic;
+  font-weight: 500;
+  font-size: 3.6em;
+  line-height: 0.8;
+  color: var(--bd-leaf);
+}
+
+.sheet__doodles {
+  display: block;
+  width: clamp(150px, 46cqw, 210px);
+  height: auto;
+  margin: 8cqw 0 0 auto;
+  rotate: -4deg;
 }
 
 /* ---------- the photos ---------- */
@@ -875,6 +995,7 @@
 /* ---------- people who prefer less motion ---------- */
 @media (prefers-reduced-motion: reduce) {
   .env,
+  .env__letter,
   .hang__swing,
   .drift__leaf,
   .bday__cue svg {
@@ -895,4 +1016,78 @@
     transition-duration: 1ms;
     transition-delay: 0s;
   }
+}
+
+/* ---------- the maker's photo list ---------- */
+.bday-maker .pics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bday-maker .pics__item {
+  position: relative;
+  width: 72px;
+  aspect-ratio: 3 / 3.6;
+  border-radius: 36px 36px 6px 6px;
+  overflow: hidden;
+  background: #cfd9c5;
+  box-shadow: 0 1px 2px rgb(34 48 42 / 0.2);
+}
+
+.bday-maker .pics__item img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.bday-maker .pics__item--wait {
+  animation: pics-wait 1.2s ease-in-out infinite;
+}
+
+@keyframes pics-wait {
+  50% {
+    opacity: 0.45;
+  }
+}
+
+.bday-maker .pics__remove {
+  position: absolute;
+  right: 4px;
+  bottom: 4px;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  background: rgb(255 251 243 / 0.92);
+  color: #2f5239;
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.bday-maker .pics__remove::after {
+  /* a 44px touch target around the small button */
+  content: '';
+  position: absolute;
+  inset: -10px;
+}
+
+.bday-maker .pics__add {
+  cursor: pointer;
+}
+
+.bday-maker .pics__add.is-disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.bday-maker .pics__add:focus-within {
+  outline: 2px solid var(--bd-deep);
+  outline-offset: 2px;
 }

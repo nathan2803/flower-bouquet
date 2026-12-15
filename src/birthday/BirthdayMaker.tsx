@@ -10,9 +10,10 @@ import { Replies, useReplies } from '../replies/Replies';
 import { shortGiftLink } from '../share';
 import { saveShortCode } from '../short';
 import { BirthdayView } from './BirthdayView';
-import { DEFAULT_HEADING, DEFAULT_PHOTOS_TITLE, DEFAULT_SIGNOFF, LIMITS, cardCode, cardLink, salutationOf } from './card';
+import { DEFAULT_HEADING, DEFAULT_PHOTOS_TITLE, DEFAULT_SIGNOFF, LIMITS, MAX_OWN_PHOTOS, cardCode, cardLink, salutationOf } from './card';
 import { THEMES, buildCard, clearDraft, loadDraft, newDraft, saveDraft, type Draft, type ThemeName } from './draft';
-import { MAX_PHOTOS, usePhotos } from './photos';
+import { REAL_PHOTOS } from './photos';
+import { parsePhotoKey, photoKey, photoUrl, photosOnline, randomName, uploadPhoto, type UploadError } from './upload';
 import './birthday.css';
 
 const THEME_OPTIONS = (Object.keys(THEMES) as ThemeName[]).map((value) => ({ value, label: THEMES[value].label }));
@@ -36,7 +37,6 @@ export const BirthdayMaker: React.FC = () => {
   const [status, setStatus] = useState('');
   const [replay, setReplay] = useState(0);
   const qrRef = useRef<SVGSVGElement>(null);
-  const photos = usePhotos();
   const replies = useReplies();
 
   // Replies find their way back to this browser, as with a bouquet.
@@ -153,7 +153,45 @@ export const BirthdayMaker: React.FC = () => {
     }
   };
 
-  const real = photos?.filter((p) => p.src).length ?? 0;
+  // The card's own photos: shrunk here, saved online, and named in the link.
+  const [uploading, setUploading] = useState(0);
+  const [photoNote, setPhotoNote] = useState('');
+  const own = parsePhotoKey(draft.photos);
+  const folderRef = useRef('');
+  const addPhotos = async (list: FileList | null) => {
+    const files = [...(list ?? [])].filter((f) => f.type.startsWith('image/'));
+    if (!files.length) return;
+    const room = MAX_OWN_PHOTOS - own.names.length;
+    if (room <= 0) return setPhotoNote(`A card holds up to ${MAX_OWN_PHOTOS} photos. Remove one to add another.`);
+    folderRef.current = own.folder || folderRef.current || randomName(12);
+    const folder = folderRef.current;
+    setPhotoNote(files.length > room ? `Only the first ${room} fit; a card holds up to ${MAX_OWN_PHOTOS}.` : '');
+    setUploading(Math.min(files.length, room));
+    for (const file of files.slice(0, room)) {
+      try {
+        const name = await uploadPhoto(folder, file);
+        setDraft((d) => ({ ...d, photos: photoKey(folder, [...parsePhotoKey(d.photos).names, name]) }));
+      } catch (e) {
+        const why = e as UploadError;
+        setPhotoNote(
+          why === 'not-set-up'
+            ? 'Photo storage isn’t set up on this site yet (the card-photos bucket is missing).'
+            : why === 'unreadable'
+              ? `Couldn’t read “${file.name}”. Try a JPEG or PNG.`
+              : 'Couldn’t upload a photo. Check your connection and try again.',
+        );
+        break;
+      }
+    }
+    setUploading(0);
+  };
+  const removePhoto = (i: number) => {
+    const names = own.names.filter((_, j) => j !== i);
+    set({ photos: photoKey(own.folder, names) });
+    setPhotoNote('');
+  };
+
+  const real = REAL_PHOTOS;
 
   return (
     <main className="maker bday-maker">
@@ -283,15 +321,51 @@ export const BirthdayMaker: React.FC = () => {
               onChange={(e) => set({ photosTitle: e.target.value })}
             />
           </label>
-          <p className="hint">
-            {photos === null
-              ? 'Looking for your photos…'
-              : real > 0
-                ? `${real} ${real === 1 ? 'photo is' : 'photos are'} in the card. `
-                : 'The card shows six placeholders for now. '}
-            Add 5 to {MAX_PHOTOS} pictures to the <code>public/photos</code> folder as <code>1.jpg</code>, <code>2.jpg</code> … and they appear
-            here and in every card. Captions go in <code>src/birthday/photos.ts</code>.
-          </p>
+          {photosOnline ? (
+            <>
+              {own.names.length > 0 && (
+                <ul className="pics" aria-label="Your photos, in the order they appear">
+                  {own.names.map((name, i) => (
+                    <li key={name} className="pics__item">
+                      <img src={photoUrl(own.folder, name)} alt={`Photo ${i + 1}`} />
+                      <button type="button" className="pics__remove" onClick={() => removePhoto(i)} aria-label={`Remove photo ${i + 1}`}>
+                        ×
+                      </button>
+                    </li>
+                  ))}
+                  {Array.from({ length: uploading }, (_, i) => (
+                    <li key={`up${i}`} className="pics__item pics__item--wait" aria-hidden="true" />
+                  ))}
+                </ul>
+              )}
+              <div className="send__row">
+                <label className={`btn btn--ghost pics__add ${uploading || own.names.length >= MAX_OWN_PHOTOS ? 'is-disabled' : ''}`}>
+                  {uploading ? 'Adding…' : own.names.length ? 'Add more photos' : 'Add photos'}
+                  <input
+                    type="file"
+                    accept="image/*"
+                    multiple
+                    className="sr-only"
+                    disabled={uploading > 0 || own.names.length >= MAX_OWN_PHOTOS}
+                    onChange={(e) => {
+                      void addPhotos(e.target.files);
+                      e.target.value = '';
+                    }}
+                  />
+                </label>
+              </div>
+              <p className="hint" role="status">
+                {photoNote ||
+                  (own.names.length
+                    ? `${own.names.length} of ${MAX_OWN_PHOTOS}. They appear in this order, and only people with the card link can find them.`
+                    : real > 0
+                      ? `Pick 5 to ${MAX_OWN_PHOTOS} pictures from your phone or computer. Until you do, the card shows the ${real} photos in the site’s folder.`
+                      : `Pick 5 to ${MAX_OWN_PHOTOS} pictures from your phone or computer. Until you do, the card shows six placeholders.`)}
+              </p>
+            </>
+          ) : (
+            <p className="hint">Photos need this site’s storage, which isn’t switched on here.</p>
+          )}
         </section>
 
         <section className="panel-section" aria-labelledby="sec-look">

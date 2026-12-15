@@ -2,11 +2,13 @@
  * The birthday card: a green bouquet (the same drawing as every gift) plus a
  * letter, a closing note and a few photos. Like a gift, the whole card lives
  * inside its link (`?c=…`, or a short `?s=…`), so there is no account or upload.
- * The photos are the exception: they are files in `public/photos/` (see photos.ts).
+ * The photos are the exception: pictures added in the maker are saved online and
+ * the link carries only their names (`photos`); without those, the card shows the
+ * files in `src/birthday/photos/` (see photos.ts).
  *
  * Packed layout: u8 CARD_MARK · u8 flags (1: custom salutation, 2: custom
- * photo title) · strings (varint length + UTF-8): [salutation], letter,
- * closing, [photo title] · then the bouquet exactly as `packGift` writes it.
+ * photo title, 4: own photos) · strings (varint length + UTF-8): [salutation], letter,
+ * closing, [photo title], [photos] · then the bouquet exactly as `packGift` writes it.
  * A gift's first byte is its version (2), so the two can't be confused.
  */
 import { PRESETS, defaultBouquetProps } from '../bouquet/config';
@@ -15,7 +17,21 @@ import { base64UrlToBytes, bytesToBase64Url, packGift, siteBase, unpackGift } fr
 
 export const CARD_MARK = 0xb1;
 
-export const LIMITS = { salutation: 60, note: 140, letter: 1500, closing: 300, photosTitle: 60 } as const;
+export const LIMITS = { salutation: 60, note: 140, letter: 1500, closing: 300, photosTitle: 60, photos: 100 } as const;
+
+export const MAX_OWN_PHOTOS = 7;
+
+/**
+ * The names of a card's own photos: `folder:name:name…` (a 12-character
+ * folder, then 8-character names, up to seven). Anything else is not a photo
+ * list, so a link can't point the page at addresses of its choosing.
+ */
+export const cleanPhotoKey = (raw: unknown): string => {
+  if (typeof raw !== 'string') return '';
+  const [folder, ...names] = raw.split(':');
+  const ok = /^[A-Za-z0-9_-]{12}$/.test(folder ?? '') && names.length >= 1 && names.length <= MAX_OWN_PHOTOS && names.every((n) => /^[A-Za-z0-9_-]{8}$/.test(n));
+  return ok ? raw : '';
+};
 
 export type BirthdayCard = {
   /** The bouquet: names, the short note on its card, heading, sign-off, colours and flowers. */
@@ -28,6 +44,8 @@ export type BirthdayCard = {
   closing: string;
   /** The line above the photos. Blank means the default. */
   photosTitle: string;
+  /** The card's own photos (see cleanPhotoKey). Blank means the site's photos. */
+  photos: string;
 };
 
 export const DEFAULT_PHOTOS_TITLE = 'Celebrating you, and the moments we’ve shared';
@@ -65,6 +83,7 @@ export const starterCard = (): BirthdayCard => ({
   letter: SAMPLE.letter,
   closing: SAMPLE.closing,
   photosTitle: '',
+  photos: '',
 });
 
 export const packCard = (c: BirthdayCard): Uint8Array => {
@@ -77,11 +96,13 @@ export const packCard = (c: BirthdayCard): Uint8Array => {
   };
   const salutation = c.salutation.trim();
   const photosTitle = c.photosTitle.trim();
-  out.push(CARD_MARK, (salutation ? 1 : 0) | (photosTitle ? 2 : 0));
+  const photos = cleanPhotoKey(c.photos);
+  out.push(CARD_MARK, (salutation ? 1 : 0) | (photosTitle ? 2 : 0) | (photos ? 4 : 0));
   if (salutation) text(salutation.slice(0, LIMITS.salutation));
   text(c.letter.trim().slice(0, LIMITS.letter));
   text(c.closing.trim().slice(0, LIMITS.closing));
   if (photosTitle) text(photosTitle.slice(0, LIMITS.photosTitle));
+  if (photos) text(photos);
   const gift = packGift({ ...c.gift, message: c.gift.message.slice(0, LIMITS.note) });
   return Uint8Array.from([...out, ...gift]);
 };
@@ -111,8 +132,9 @@ export const unpackCard = (code: string): BirthdayCard | null => {
     const letter = text(LIMITS.letter);
     const closing = text(LIMITS.closing);
     const photosTitle = flags & 2 ? text(LIMITS.photosTitle) : '';
+    const photos = flags & 4 ? cleanPhotoKey(text(LIMITS.photos)) : '';
     const gift = unpackGift(bytesToBase64Url(b.subarray(i)));
-    return gift ? { gift, salutation, letter, closing, photosTitle } : null;
+    return gift ? { gift, salutation, letter, closing, photosTitle, photos } : null;
   } catch {
     return null;
   }

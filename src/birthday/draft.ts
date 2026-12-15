@@ -5,7 +5,7 @@
  */
 import { DEFAULT_PALETTE } from '../bouquet/config';
 import type { Palette } from '../bouquet/types';
-import { DEFAULT_HEADING, DEFAULT_SIGNOFF, GREEN, LIMITS, SAMPLE, starterCard, type BirthdayCard } from './card';
+import { DEFAULT_HEADING, DEFAULT_SIGNOFF, GREEN, LIMITS, SAMPLE, cleanPhotoKey, starterCard, type BirthdayCard } from './card';
 
 /** Colour themes: the green bouquet, in the greens the sender prefers. */
 export const THEMES = {
@@ -51,6 +51,8 @@ export type Draft = {
   closing: string;
   signoff: string;
   photosTitle: string;
+  /** The card's own photos, as card.ts's cleanPhotoKey reads them ('' for none). */
+  photos: string;
   theme: ThemeName;
 };
 
@@ -64,6 +66,7 @@ export const newDraft = (): Draft => ({
   closing: SAMPLE.closing,
   signoff: '',
   photosTitle: '',
+  photos: '',
   theme: 'garden',
 });
 
@@ -86,6 +89,7 @@ export const buildCard = (d: Draft, replyBox?: string): BirthdayCard => {
     letter: d.letter.trim(),
     closing: d.closing.trim(),
     photosTitle: d.photosTitle.trim(),
+    photos: cleanPhotoKey(d.photos),
   };
 };
 
@@ -105,6 +109,7 @@ export const draftFromCard = (c: BirthdayCard): Draft => {
     closing: c.closing,
     signoff: c.gift.signoff && c.gift.signoff !== DEFAULT_SIGNOFF ? c.gift.signoff : '',
     photosTitle: c.photosTitle,
+    photos: c.photos,
     theme,
   };
 };
@@ -145,6 +150,7 @@ export const loadDraft = (): Draft | null => {
       closing: text(raw.closing, LIMITS.closing, base.closing),
       signoff: text(raw.signoff, 30),
       photosTitle: text(raw.photosTitle, LIMITS.photosTitle),
+      photos: cleanPhotoKey(raw.photos),
       theme: typeof raw.theme === 'string' && raw.theme in THEMES ? (raw.theme as ThemeName) : 'garden',
     };
   } catch {

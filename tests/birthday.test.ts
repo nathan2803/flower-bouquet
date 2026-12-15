@@ -63,3 +63,22 @@ describe('birthday card links', () => {
     expect(cardCode(full).length).toBeLessThan(2800);
   });
 });
+
+describe('own photos', () => {
+  const key = 'AbCdEfGhIjKl:12345678:abcdefgh';
+  it('round-trip in the card, in the right order', async () => {
+    const { buildCard, newDraft } = await import('../src/birthday/draft');
+    const { packCard, unpackCard, cardCode } = await import('../src/birthday/card');
+    const card = buildCard({ ...newDraft(), to: 'A', from: 'B', photos: key });
+    expect(unpackCard(cardCode(card))?.photos).toBe(key);
+    expect(packCard(buildCard({ ...newDraft(), to: 'A', from: 'B' })).length).toBeLessThan(packCard(card).length);
+  });
+
+  it('drops anything that is not a photo list', async () => {
+    const { cleanPhotoKey } = await import('../src/birthday/card');
+    for (const bad of ['', 'x', 'AbCdEfGhIjKl', 'AbCdEfGhIjKl:short', '../../etc:12345678', 'AbCdEfGhIjKl:1234567/', `AbCdEfGhIjKl:${Array(8).fill('12345678').join(':')}`]) {
+      expect(cleanPhotoKey(bad)).toBe('');
+    }
+    expect(cleanPhotoKey(key)).toBe(key);
+  });
+});
