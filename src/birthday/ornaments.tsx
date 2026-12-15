@@ -28,8 +28,8 @@ export const Bow: React.FC<{ className?: string }> = ({ className }) => {
       <path d="M60 41C42 6 4 4 4 30c0 25 38 25 56 15Z" fill={`url(#${g})`} />
       <path d="M60 41C78 6 116 4 116 30c0 25-38 25-56 15Z" fill={`url(#${g})`} />
       {/* the fold inside each loop, and a little sheen */}
-      <path d="M58 41C44 20 20 17 17 31c-2 13 24 17 41 12Z" fill="rgb(120 60 66 / 0.18)" />
-      <path d="M62 41C76 20 100 17 103 31c2 13-24 17-41 12Z" fill="rgb(120 60 66 / 0.18)" />
+      <path d="M58 41C44 20 20 17 17 31c-2 13 24 17 41 12Z" fill="var(--bd-acc-shadow)" fillOpacity="0.18" />
+      <path d="M62 41C76 20 100 17 103 31c2 13-24 17-41 12Z" fill="var(--bd-acc-shadow)" fillOpacity="0.18" />
       <path d="M52 34C40 22 24 18 15 23M68 34c12-12 28-16 37-11" fill="none" stroke="rgb(255 255 255 / 0.55)" strokeWidth="1.6" strokeLinecap="round" />
       {/* knot */}
       <rect x="49" y="33" width="22" height="20" rx="6" fill={`url(#${g})`} />
@@ -47,8 +47,8 @@ export const RibbonBand: React.FC<{ className?: string }> = ({ className }) => {
         <Satin id={g} vertical />
       </defs>
       <rect width="400" height="30" fill={`url(#${g})`} />
-      <rect width="9" height="30" fill="rgb(120 60 66 / 0.2)" />
-      <rect x="391" width="9" height="30" fill="rgb(120 60 66 / 0.2)" />
+      <rect width="9" height="30" fill="var(--bd-acc-shadow)" fillOpacity="0.2" />
+      <rect x="391" width="9" height="30" fill="var(--bd-acc-shadow)" fillOpacity="0.2" />
       <path d="M14 5H386M14 25H386" stroke="rgb(255 255 255 / 0.7)" strokeWidth="1" strokeDasharray="3 4" fill="none" />
     </svg>
   );

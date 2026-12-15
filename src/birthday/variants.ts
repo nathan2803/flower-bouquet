@@ -81,3 +81,43 @@ export const variantOfPalette = (palette: Partial<Palette> | undefined): Variant
   const found = (Object.keys(VARIANTS) as VariantName[]).find((k) => (VARIANTS[k].palette.kraft ?? DEFAULT_PALETTE.kraft).toLowerCase() === kraft);
   return found ?? null;
 };
+
+/**
+ * The page around a bouquet (envelope, letter, ink, ribbon) in the bouquet's own colour.
+ * `h`/`s`: the stationery's hue and strength; `leaf`: the hue of the leaf sprigs;
+ * `accent`: the hue of the ribbon and tape (the other side of the colour wheel).
+ */
+const STATIONERY: Record<VariantName, { h: number; s: number; leaf: number; accent: number }> = {
+  yellow: { h: 44, s: 56, leaf: 70, accent: 135 },
+  pink: { h: 346, s: 36, leaf: 140, accent: 135 },
+  peach: { h: 18, s: 58, leaf: 110, accent: 150 },
+  red: { h: 352, s: 40, leaf: 140, accent: 42 },
+  white: { h: 40, s: 22, leaf: 140, accent: 135 },
+  lavender: { h: 266, s: 32, leaf: 150, accent: 22 },
+  blue: { h: 214, s: 40, leaf: 170, accent: 32 },
+  mixed: { h: 30, s: 36, leaf: 140, accent: 352 },
+};
+
+/** CSS variables that re-colour the card's page, and the wax for its seal. */
+export const stationeryFor = (name: VariantName | null, background: string): { vars: Record<string, string>; wax: string } | null => {
+  if (!name) return null;
+  const { h, s, leaf, accent } = STATIONERY[name];
+  const hsl = (hh: number, ss: number, l: number) => `hsl(${hh} ${Math.round(ss)}% ${l}%)`;
+  return {
+    wax: hsl(h, s + 6, 28),
+    vars: {
+      '--paper': background,
+      '--paper-deep': hsl(h, s * 0.3, 85),
+      '--ink': hsl(h, 22, 15),
+      '--ink-soft': hsl(h, 10, 34),
+      '--bd-deep': hsl(h, s, 24),
+      '--bd-leaf': hsl(leaf, 30, 36),
+      '--bd-sage': hsl(h, s * 0.8, 69),
+      '--bd-mist': hsl(h, s * 0.4, 90),
+      '--bd-tint': hsl(h, s * 0.4, 83),
+      '--bd-blush': hsl(accent, 36, 70),
+      '--bd-blush-lt': hsl(accent, 45, 86),
+      '--bd-blush-dk': hsl(accent, 28, 52),
+    },
+  };
+};

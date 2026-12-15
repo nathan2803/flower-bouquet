@@ -12,6 +12,7 @@ import { repliesOn } from '../replies/config';
 import { ReplySheet } from '../replies/ReplySheet';
 import { photosTitleOf, salutationOf, type BirthdayCard } from './card';
 import { Gallery } from './Gallery';
+import { stationeryFor, variantOfPalette } from './variants';
 import { Bow, DriftingLeaves, Doodles, LeafCluster, RibbonBand, Stamp, leaf } from './ornaments';
 import { usePhotos } from './photos';
 import './birthday.css';
@@ -131,7 +132,8 @@ export const BirthdayView: React.FC<Props> = ({ card, preview = false }) => {
   const inputProps: BouquetCompositionProps = useMemo(() => ({ ...gift, gusts, reducedMotion: reduced }), [gift, gusts, reduced]);
   const canReply = !preview && repliesOn && Boolean(gift.replyBox);
   // Deep leaf-green wax, so the seal stands out from the sage envelope.
-  const wax = dark(gift.palette?.sage ?? DEFAULT_PALETTE.sage, 0.4);
+  const look = useMemo(() => stationeryFor(variantOfPalette(gift.palette), gift.palette?.background ?? DEFAULT_PALETTE.background), [gift.palette]);
+  const wax = look?.wax ?? dark(gift.palette?.sage ?? DEFAULT_PALETTE.sage, 0.4);
   const initial = name.trim().charAt(0).toUpperCase();
   const signoff = gift.signoff?.trim() || 'with love,';
   const paragraphs = card.letter.split(/\n{2,}/).map((p) => p.trim()).filter(Boolean);
@@ -261,7 +263,7 @@ export const BirthdayView: React.FC<Props> = ({ card, preview = false }) => {
   useReveal(scroller, opened && photos !== null, `${card.letter}|${card.closing}|${photos?.length}`);
 
   return (
-    <div className={`bday bday--${phase}`}>
+    <div className={`bday bday--${phase}`} style={look?.vars as React.CSSProperties | undefined}>
       <svg width="0" height="0" style={{ position: 'absolute' }} aria-hidden="true" focusable="false">
         <filter id="bd-rough" x="-3%" y="-3%" width="106%" height="106%">
           <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="3" seed="7" result="n" />
@@ -448,10 +450,14 @@ export const BirthdayView: React.FC<Props> = ({ card, preview = false }) => {
 };
 
 /** The card full-screen, as a recipient sees it. */
-export const BirthdayPage: React.FC<{ card: BirthdayCard }> = ({ card }) => (
-  <main className="page bday-page">
-    <div className="stage">
-      <BirthdayView card={card} />
-    </div>
-  </main>
-);
+export const BirthdayPage: React.FC<{ card: BirthdayCard }> = ({ card }) => {
+  // The strip around the card takes the card's colour too.
+  const look = useMemo(() => stationeryFor(variantOfPalette(card.gift.palette), card.gift.palette?.background ?? DEFAULT_PALETTE.background), [card.gift.palette]);
+  return (
+    <main className="page bday-page" style={look?.vars as React.CSSProperties | undefined}>
+      <div className="stage">
+        <BirthdayView card={card} />
+      </div>
+    </main>
+  );
+};

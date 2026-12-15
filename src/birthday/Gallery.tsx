@@ -3,7 +3,9 @@ import { Icon, usePrefersReducedMotion } from '../Gift';
 import { Bow } from './ornaments';
 import type { Photo } from './photos';
 
-const TINTS = ['#C9D5BF', '#B7C9B6', '#D6DEC8', '#A9BFA9', '#DDE4D0', '#BDD0C1', '#CBD8C3'];
+const TINTS = ([['#fff', 0], ['var(--bd-sage)', 20], ['#fff', 25], ['var(--bd-sage)', 45], ['#fff', 40], ['var(--bd-sage)', 12], ['#fff', 10]] as const).map(
+  ([c, p]) => `color-mix(in srgb, var(--bd-tint) ${100 - p}%, ${c})`,
+);
 const EVERY_MS = 4800;
 
 const Placeholder: React.FC<{ n: number }> = ({ n }) => (

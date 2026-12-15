@@ -18,7 +18,8 @@
   --bd-blush: #d9a5a0;
   --bd-blush-lt: #f0cfca;
   --bd-blush-dk: #b57b7d;
-  --bd-line: rgb(47 82 57 / 0.3);
+  --bd-line: color-mix(in srgb, var(--bd-deep) 30%, transparent);
+  --bd-acc-shadow: color-mix(in srgb, var(--bd-blush-dk) 55%, #000);
   --ease: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
@@ -36,8 +37,8 @@
 }
 
 .bday ::selection {
-  background: #c9d5bf;
-  color: #1c2a21;
+  background: var(--bd-tint);
+  color: var(--ink);
 }
 
 .bday :focus-visible {
@@ -47,23 +48,23 @@
 
 /* Controls take the card's ink and sage instead of the gift's warm browns. */
 .bday .btn--primary:hover {
-  background: #36513f;
+  background: color-mix(in srgb, var(--bd-deep) 85%, #fff);
 }
 
 .bday .btn--ghost {
   border-color: var(--bd-line);
-  background: rgb(244 243 233 / 0.92);
+  background: color-mix(in srgb, var(--paper) 92%, transparent);
   color: var(--bd-deep);
 }
 
 .bday .btn--ghost:hover {
   background: var(--paper);
-  border-color: rgb(47 82 57 / 0.55);
+  border-color: color-mix(in srgb, var(--bd-deep) 55%, transparent);
 }
 
 .bday .round {
   border-color: var(--bd-line);
-  background: rgb(244 243 233 / 0.92);
+  background: color-mix(in srgb, var(--paper) 92%, transparent);
   color: var(--bd-deep);
 }
 
@@ -98,7 +99,7 @@
   overscroll-behavior: contain;
   scroll-snap-type: y proximity;
   scrollbar-width: thin;
-  scrollbar-color: rgb(47 82 57 / 0.28) transparent;
+  scrollbar-color: color-mix(in srgb, var(--bd-deep) 28%, transparent) transparent;
 }
 
 .bday--closed .bday__scroll,
@@ -255,7 +256,7 @@
   height: calc(var(--ew) * 0.68);
   perspective: 1100px;
   rotate: -2.4deg;
-  filter: drop-shadow(0 2px 3px rgb(34 48 42 / 0.2)) drop-shadow(0 22px 22px rgb(47 82 57 / 0.2));
+  filter: drop-shadow(0 2px 3px color-mix(in srgb, var(--ink) 20%, transparent)) drop-shadow(0 22px 22px color-mix(in srgb, var(--bd-deep) 20%, transparent));
   animation: env-float 6.5s ease-in-out infinite;
 }
 
@@ -289,11 +290,11 @@
   /* cream paper with faint ruled lines, a little warmer at the foot */
   background-color: var(--bd-cream);
   background-image:
-    repeating-linear-gradient(to bottom, transparent 0 21px, rgb(82 124 70 / 0.1) 21px 22px),
-    linear-gradient(to bottom, transparent 60%, rgb(217 165 160 / 0.14));
+    repeating-linear-gradient(to bottom, transparent 0 21px, color-mix(in srgb, var(--bd-leaf) 10%, transparent) 21px 22px),
+    linear-gradient(to bottom, transparent 60%, color-mix(in srgb, var(--bd-blush) 14%, transparent));
   color: var(--bd-deep);
   font-size: clamp(22px, 7cqw, 32px);
-  box-shadow: 0 1px 2px rgb(0 0 0 / 0.14), 0 -8px 20px -6px rgb(34 48 42 / 0.28);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.14), 0 -8px 20px -6px color-mix(in srgb, var(--ink) 28%, transparent);
   transition: transform 900ms var(--ease) 520ms;
 }
 
@@ -302,7 +303,7 @@
   content: '';
   position: absolute;
   inset: 5px;
-  border: 1px solid rgb(82 124 70 / 0.28);
+  border: 1px solid color-mix(in srgb, var(--bd-leaf) 28%, transparent);
   border-radius: 2px;
   pointer-events: none;
 }
@@ -314,7 +315,7 @@
   top: 11%;
   width: auto;
   height: 11%;
-  filter: drop-shadow(0 2px 2px rgb(120 60 66 / 0.25));
+  filter: drop-shadow(0 2px 2px color-mix(in srgb, var(--bd-acc-shadow) 25%, transparent));
 }
 
 .env__bow {
@@ -324,7 +325,7 @@
   width: 36%;
   height: auto;
   transform: translate(-50%, -22%);
-  filter: drop-shadow(0 3px 3px rgb(120 60 66 / 0.3));
+  filter: drop-shadow(0 3px 3px color-mix(in srgb, var(--bd-acc-shadow) 30%, transparent));
 }
 
 .env__hello {
@@ -352,7 +353,7 @@
   inset: 0;
   z-index: 3;
   border-radius: 6px;
-  background: linear-gradient(180deg, #aebea6, #93a68f);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--bd-sage) 80%, #fff), var(--bd-sage));
   clip-path: polygon(0 0, 50% 56%, 100% 0, 100% 100%, 0 100%);
 }
 
@@ -369,7 +370,7 @@
 }
 
 .env__front::after {
-  background: rgb(34 48 42 / 0.07);
+  background: color-mix(in srgb, var(--ink) 7%, transparent);
   clip-path: polygon(100% 0, 50% 56%, 100% 100%);
 }
 
@@ -399,7 +400,7 @@
   width: calc(var(--ew) * 0.115);
   height: auto;
   rotate: 7deg;
-  filter: drop-shadow(0 1px 1px rgb(34 48 42 / 0.25));
+  filter: drop-shadow(0 1px 1px color-mix(in srgb, var(--ink) 25%, transparent));
 }
 
 /* sprigs tucked in at different corners, one larger than the other */
@@ -444,11 +445,11 @@
 }
 
 .env__flap-outer {
-  background: linear-gradient(180deg, #b9c7b1, #a3b49b);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--bd-sage) 70%, #fff), color-mix(in srgb, var(--bd-sage) 88%, #fff));
 }
 
 .env__flap-inner {
-  background: #3d6649;
+  background: color-mix(in srgb, var(--bd-deep) 90%, #fff);
   transform: rotateX(180deg);
 }
 
@@ -526,8 +527,8 @@
   align-content: center;
   padding: clamp(48px, 12cqw, 88px) 6cqw clamp(48px, 10cqw, 80px);
   background:
-    radial-gradient(120% 55% at 0% 0%, rgb(217 165 160 / 0.22), transparent 62%),
-    radial-gradient(110% 60% at 100% 100%, rgb(143 168 147 / 0.34), transparent 64%),
+    radial-gradient(120% 55% at 0% 0%, color-mix(in srgb, var(--bd-blush) 22%, transparent), transparent 62%),
+    radial-gradient(110% 60% at 100% 100%, color-mix(in srgb, var(--bd-sage) 34%, transparent), transparent 64%),
     var(--paper);
 }
 
@@ -545,7 +546,7 @@
 .sheet__paper {
   position: absolute;
   inset: 0;
-  filter: url(#bd-rough) drop-shadow(0 1px 1px rgb(34 48 42 / 0.16)) drop-shadow(0 26px 30px rgb(47 82 57 / 0.3));
+  filter: url(#bd-rough) drop-shadow(0 1px 1px color-mix(in srgb, var(--ink) 16%, transparent)) drop-shadow(0 26px 30px color-mix(in srgb, var(--bd-deep) 30%, transparent));
 }
 
 .sheet__leaf {
@@ -569,7 +570,7 @@
   background-color: var(--bd-cream);
   background-image:
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='2' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 0.35 0 0 0 0 0.3 0 0 0 0 0.2 0 0 0 0.09 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23g)'/%3E%3C/svg%3E"),
-    linear-gradient(to bottom, transparent 70%, rgb(217 165 160 / 0.16));
+    linear-gradient(to bottom, transparent 70%, color-mix(in srgb, var(--bd-blush) 16%, transparent));
 }
 
 .sheet__to,
@@ -585,7 +586,7 @@
   top: 7cqw;
   width: auto;
   height: 26px;
-  filter: drop-shadow(0 2px 2px rgb(120 60 66 / 0.24));
+  filter: drop-shadow(0 2px 2px color-mix(in srgb, var(--bd-acc-shadow) 24%, transparent));
 }
 
 .sheet__bow {
@@ -596,7 +597,7 @@
   height: auto;
   transform: translate(-50%, -49%) rotate(-2deg);
   transform-origin: 50% 49%;
-  filter: drop-shadow(0 4px 4px rgb(120 60 66 / 0.28));
+  filter: drop-shadow(0 4px 4px color-mix(in srgb, var(--bd-acc-shadow) 28%, transparent));
   transition: transform 900ms var(--ease) 200ms, opacity 500ms ease 200ms;
 }
 
@@ -644,8 +645,9 @@
   width: clamp(120px, 38cqw, 170px);
   height: 14px;
   margin-top: 6px;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 14'%3E%3Cpath d='M3 8C30 2 60 12 95 6S150 9 177 4' fill='none' stroke='%23d9a5a0' stroke-width='2.8' stroke-linecap='round'/%3E%3Cpath d='M22 12C62 8 100 13 140 10' fill='none' stroke='%23d9a5a0' stroke-opacity='.6' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat;
-  background-size: 100% 100%;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 14'%3E%3Cpath d='M3 8C30 2 60 12 95 6S150 9 177 4' fill='none' stroke='%23000' stroke-width='2.8' stroke-linecap='round'/%3E%3Cpath d='M22 12C62 8 100 13 140 10' fill='none' stroke='%23000' stroke-opacity='.6' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat;
+  mask-size: 100% 100%;
+  background: var(--bd-blush);
 }
 
 /* ruled lines, one per line of writing; a blank ruled line between paragraphs */
@@ -653,7 +655,7 @@
   margin-top: 1.4em;
   font-size: clamp(17px, 5.1cqw, 21px);
   line-height: 1.9;
-  background-image: repeating-linear-gradient(to bottom, transparent 0, transparent calc(1.9em - 1px), rgb(82 124 70 / 0.16) calc(1.9em - 1px), rgb(82 124 70 / 0.16) 1.9em);
+  background-image: repeating-linear-gradient(to bottom, transparent 0, transparent calc(1.9em - 1px), color-mix(in srgb, var(--bd-leaf) 16%, transparent) calc(1.9em - 1px), color-mix(in srgb, var(--bd-leaf) 16%, transparent) 1.9em);
 }
 
 .sheet__body p {
@@ -696,14 +698,14 @@
   padding: 11cqw 0 9cqw;
   background:
     radial-gradient(90% 38% at 50% 0%, rgb(255 251 243 / 0.7), transparent 70%),
-    radial-gradient(80% 40% at 100% 100%, rgb(217 165 160 / 0.2), transparent 70%),
-    linear-gradient(to bottom, var(--bd-mist), #d2dcc6);
+    radial-gradient(80% 40% at 100% 100%, color-mix(in srgb, var(--bd-blush) 20%, transparent), transparent 70%),
+    linear-gradient(to bottom, var(--bd-mist), color-mix(in srgb, var(--bd-mist) 88%, var(--bd-sage)));
 }
 
 .photos__bow {
   width: 62px;
   height: auto;
-  filter: drop-shadow(0 3px 3px rgb(120 60 66 / 0.25));
+  filter: drop-shadow(0 3px 3px color-mix(in srgb, var(--bd-acc-shadow) 25%, transparent));
 }
 
 .photos__title {
@@ -768,7 +770,7 @@
   top: 18px;
   height: 7px;
   background: linear-gradient(to bottom, var(--bd-blush-lt), var(--bd-blush) 55%, var(--bd-blush-dk));
-  box-shadow: 0 2px 3px rgb(120 60 66 / 0.25);
+  box-shadow: 0 2px 3px color-mix(in srgb, var(--bd-acc-shadow) 25%, transparent);
 }
 
 .hang {
@@ -795,7 +797,7 @@
   width: 52px;
   height: auto;
   transform: translateX(-50%);
-  filter: drop-shadow(0 2px 2px rgb(120 60 66 / 0.3));
+  filter: drop-shadow(0 2px 2px color-mix(in srgb, var(--bd-acc-shadow) 30%, transparent));
 }
 
 .hang__swing {
@@ -826,17 +828,17 @@
 .arch {
   margin: 0;
   padding: var(--pad) var(--pad) 0;
-  border: 1px solid rgb(181 123 125 / 0.4);
+  border: 1px solid color-mix(in srgb, var(--bd-blush-dk) 40%, transparent);
   border-radius: calc(var(--w) / 2) calc(var(--w) / 2) 8px 8px;
   background: var(--bd-cream);
-  box-shadow: 0 2px 4px rgb(34 48 42 / 0.12), 0 24px 30px -16px rgb(34 48 42 / 0.45);
+  box-shadow: 0 2px 4px color-mix(in srgb, var(--ink) 12%, transparent), 0 24px 30px -16px color-mix(in srgb, var(--ink) 45%, transparent);
 }
 
 .arch__img {
   aspect-ratio: 3 / 3.3;
   overflow: hidden;
   border-radius: calc(var(--w) / 2 - var(--pad)) calc(var(--w) / 2 - var(--pad)) 4px 4px;
-  background: #cfd9c5;
+  background: var(--bd-tint);
   box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.5);
 }
 
@@ -908,7 +910,7 @@
   width: 8px;
   height: 8px;
   border-radius: 4px;
-  background: rgb(47 82 57 / 0.3);
+  background: color-mix(in srgb, var(--bd-deep) 30%, transparent);
   transform: translate(-50%, -50%);
   transition: width 400ms var(--ease), background-color 300ms ease;
 }
@@ -927,13 +929,13 @@
   gap: 7cqw;
   padding: 14cqw 8cqw;
   text-align: center;
-  background: linear-gradient(to bottom, var(--paper), #f0e4dc 120%);
+  background: linear-gradient(to bottom, var(--paper), color-mix(in srgb, var(--bd-blush-lt) 55%, var(--paper)) 120%);
 }
 
 .closing__bow {
   width: clamp(84px, 26cqw, 116px);
   height: auto;
-  filter: drop-shadow(0 4px 4px rgb(120 60 66 / 0.26));
+  filter: drop-shadow(0 4px 4px color-mix(in srgb, var(--bd-acc-shadow) 26%, transparent));
 }
 
 .closing__leaves {
@@ -1034,8 +1036,8 @@
   aspect-ratio: 3 / 3.6;
   border-radius: 36px 36px 6px 6px;
   overflow: hidden;
-  background: #cfd9c5;
-  box-shadow: 0 1px 2px rgb(34 48 42 / 0.2);
+  background: var(--bd-tint);
+  box-shadow: 0 1px 2px color-mix(in srgb, var(--ink) 20%, transparent);
 }
 
 .bday-maker .pics__item img {
@@ -1065,7 +1067,7 @@
   border: 0;
   border-radius: 12px;
   background: rgb(255 251 243 / 0.92);
-  color: #2f5239;
+  color: var(--bd-deep);
   font-size: 18px;
   line-height: 1;
   cursor: pointer;
