@@ -82,3 +82,30 @@ describe('own photos', () => {
     expect(cleanPhotoKey(key)).toBe(key);
   });
 });
+
+describe('flower colours', () => {
+  it('every colour survives the link and comes back as the same choice', async () => {
+    const { VARIANTS } = await import('../src/birthday/variants');
+    const { draftFromCard } = await import('../src/birthday/draft');
+    for (const flowers of Object.keys(VARIANTS) as (keyof typeof VARIANTS)[]) {
+      const back = unpackCard(cardCode(buildCard({ ...draft(), flowers })))!;
+      expect(draftFromCard(back).flowers).toBe(flowers);
+      expect(back.gift.flowers?.length).toBeGreaterThan(15);
+    }
+  });
+
+  it('keeps the green shades apart from the other colours', async () => {
+    const { draftFromCard } = await import('../src/birthday/draft');
+    for (const theme of Object.keys(THEMES) as (keyof typeof THEMES)[]) {
+      const d = draftFromCard(unpackCard(cardCode(buildCard({ ...draft(), flowers: 'green', theme })))!);
+      expect(d.flowers).toBe('green');
+      expect(d.theme).toBe(theme);
+    }
+  });
+
+  it('keeps every colour’s wrapping distinct so a card can be reopened as the right one', async () => {
+    const { VARIANTS } = await import('../src/birthday/variants');
+    const kraft = [...Object.values(VARIANTS).map((v) => (v.palette.kraft ?? '#D9B99B').toLowerCase()), ...Object.values(THEMES).map((t) => t.palette.kraft ?? '#2f5239')].map((k) => k.toLowerCase());
+    expect(new Set(kraft).size).toBe(kraft.length);
+  });
+});

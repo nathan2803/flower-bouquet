@@ -11,11 +11,16 @@ import { shortGiftLink } from '../share';
 import { saveShortCode } from '../short';
 import { BirthdayView } from './BirthdayView';
 import { DEFAULT_HEADING, DEFAULT_PHOTOS_TITLE, DEFAULT_SIGNOFF, LIMITS, MAX_OWN_PHOTOS, cardCode, cardLink, salutationOf } from './card';
+import { VARIANTS, type VariantName } from './variants';
 import { THEMES, buildCard, clearDraft, loadDraft, newDraft, saveDraft, type Draft, type ThemeName } from './draft';
 import { REAL_PHOTOS } from './photos';
 import { parsePhotoKey, photoKey, photoUrl, photosOnline, randomName, uploadPhoto, type UploadError } from './upload';
 import './birthday.css';
 
+const FLOWER_OPTIONS: { value: Draft['flowers']; label: string; swatch: string }[] = [
+  { value: 'green', label: 'Green', swatch: '#8FA893' },
+  ...(Object.keys(VARIANTS) as VariantName[]).map((value) => ({ value, label: VARIANTS[value].label, swatch: VARIANTS[value].swatch })),
+];
 const THEME_OPTIONS = (Object.keys(THEMES) as ThemeName[]).map((value) => ({ value, label: THEMES[value].label }));
 
 const words = (v: string) => v.trim().split(/\s+/).filter(Boolean).length;
@@ -370,8 +375,11 @@ export const BirthdayMaker: React.FC = () => {
 
         <section className="panel-section" aria-labelledby="sec-look">
           <h2 id="sec-look" style={{ fontFamily: FONTS.serif }}>Colours</h2>
-          <Choice legend="The greens" name="theme" value={draft.theme} options={THEME_OPTIONS} onChange={(theme) => set({ theme })} />
-          <p className="hint">The bouquet, the wax seal and the QR code all follow it.</p>
+          <Choice legend="The flowers" name="flowers" value={draft.flowers} options={FLOWER_OPTIONS} onChange={(flowers) => set({ flowers })} />
+          {draft.flowers === 'green' && (
+            <Choice legend="Which greens" name="theme" value={draft.theme} options={THEME_OPTIONS} onChange={(theme) => set({ theme })} />
+          )}
+          <p className="hint">The bouquet, its wrapping and the QR code follow the flowers you pick. The envelope and letter stay sage.</p>
         </section>
 
         <section className="panel-section send" aria-labelledby="sec-send">

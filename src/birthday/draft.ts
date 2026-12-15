@@ -5,6 +5,7 @@
  */
 import { DEFAULT_PALETTE } from '../bouquet/config';
 import type { Palette } from '../bouquet/types';
+import { VARIANTS, variantOfPalette, type VariantName } from './variants';
 import { DEFAULT_HEADING, DEFAULT_SIGNOFF, GREEN, LIMITS, SAMPLE, cleanPhotoKey, starterCard, type BirthdayCard } from './card';
 
 /** Colour themes: the green bouquet, in the greens the sender prefers. */
@@ -53,6 +54,8 @@ export type Draft = {
   photosTitle: string;
   /** The card's own photos, as card.ts's cleanPhotoKey reads them ('' for none). */
   photos: string;
+  /** The flower colour. Green has its own shades (`theme`); the others are as they come. */
+  flowers: 'green' | VariantName;
   theme: ThemeName;
 };
 
@@ -67,22 +70,25 @@ export const newDraft = (): Draft => ({
   signoff: '',
   photosTitle: '',
   photos: '',
+  flowers: 'green',
   theme: 'garden',
 });
 
 /** The card a draft makes. Blank names stand in so the preview always has something to show. */
 export const buildCard = (d: Draft, replyBox?: string): BirthdayCard => {
   const base = starterCard();
+  const variant = d.flowers === 'green' ? null : VARIANTS[d.flowers];
   return {
     ...base,
     gift: {
       ...base.gift,
+      ...(variant ? { flowers: variant.flowers.map((f) => ({ ...f })) } : {}),
       recipientName: d.to.trim() || 'Someone special',
       senderName: d.from.trim() || 'Me',
       message: d.note.trim() || SAMPLE.note,
       heading: d.heading.trim() || DEFAULT_HEADING,
       signoff: d.signoff.trim() || DEFAULT_SIGNOFF,
-      palette: { ...DEFAULT_PALETTE, ...GREEN.palette, ...THEMES[d.theme].palette },
+      palette: variant ? { ...DEFAULT_PALETTE, ...variant.palette } : { ...DEFAULT_PALETTE, ...GREEN.palette, ...THEMES[d.theme].palette },
       ...(replyBox ? { replyBox } : {}),
     },
     salutation: d.salutation.trim(),
@@ -96,9 +102,11 @@ export const buildCard = (d: Draft, replyBox?: string): BirthdayCard => {
 /** A card someone already made, back as an editable draft. */
 export const draftFromCard = (c: BirthdayCard): Draft => {
   const palette = c.gift.palette ?? {};
+  const flowers = variantOfPalette(palette) ?? 'green';
   const theme =
-    (Object.keys(THEMES) as ThemeName[]).find((k) => k !== 'garden' && palette.kraft?.toLowerCase() === THEMES[k].palette.kraft?.toLowerCase()) ??
-    'garden';
+    flowers !== 'green'
+      ? 'garden'
+      : ((Object.keys(THEMES) as ThemeName[]).find((k) => k !== 'garden' && palette.kraft?.toLowerCase() === THEMES[k].palette.kraft?.toLowerCase()) ?? 'garden');
   return {
     to: c.gift.recipientName,
     from: c.gift.senderName,
@@ -110,6 +118,7 @@ export const draftFromCard = (c: BirthdayCard): Draft => {
     signoff: c.gift.signoff && c.gift.signoff !== DEFAULT_SIGNOFF ? c.gift.signoff : '',
     photosTitle: c.photosTitle,
     photos: c.photos,
+    flowers,
     theme,
   };
 };
@@ -151,6 +160,7 @@ export const loadDraft = (): Draft | null => {
       signoff: text(raw.signoff, 30),
       photosTitle: text(raw.photosTitle, LIMITS.photosTitle),
       photos: cleanPhotoKey(raw.photos),
+      flowers: typeof raw.flowers === 'string' && raw.flowers in VARIANTS ? (raw.flowers as VariantName) : 'green',
       theme: typeof raw.theme === 'string' && raw.theme in THEMES ? (raw.theme as ThemeName) : 'garden',
     };
   } catch {

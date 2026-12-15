@@ -22,8 +22,8 @@ export const DEFAULT_PALETTE: Palette = {
   box: '#E7C6C0',
 };
 
-type Head = [type: HeadType, color?: string];
-type Green = [type: FillerType, x: number, y: number, scale?: number];
+export type Head = [type: HeadType, color?: string];
+export type Green = [type: FillerType, x: number, y: number, scale?: number];
 
 /** Where the thirteen blooms of a full dome sit: x, y, scale. Back to front. */
 const DOME_SLOTS: [number, number, number][] = [
@@ -33,7 +33,7 @@ const DOME_SLOTS: [number, number, number][] = [
 ];
 
 /** A packed bouquet: greenery first (it sits behind), then the blooms in their slots. */
-const fullDome = (greens: Green[], heads: Head[]): FlowerSpec[] => [
+export const fullDome = (greens: Green[], heads: Head[]): FlowerSpec[] => [
   ...greens.map(([type, x, y, scale]): FlowerSpec => ({ type, x, y, ...(scale ? { scale } : {}) })),
   ...heads.map(([type, color], i): FlowerSpec => {
     const [x, y, scale] = DOME_SLOTS[i];
